@@ -114,7 +114,7 @@ test('the world she wakes up in', async ({ page }) => {
 
   // The hitbox overlay: held, not toggled, and it is the keyboard's B rather
   // than the pad's — the pad's red button is her cancel. The pictures it takes
-  // are `hitboxes.spec`'s job; that it turns on at all is this one's.
+  // are the landmark tour's job; that it turns on at all is this one's.
   await page.keyboard.down('KeyB');
   await page.waitForFunction(
     () => (window as unknown as { __seraphina: Hooks }).__seraphina.hitboxes === true,
@@ -400,30 +400,43 @@ test('a press to go in, a walk to come out, and the house in between', async ({ 
 
 // @slow, and the only one of these tagged for its own sake rather than for the
 // pictures it takes: it walks the whole way across the exterior at her real
-// speed, which is twenty seconds nothing can shorten without giving up the
+// speed, which is twenty-odd seconds nothing can shorten without giving up the
 // claim. Nothing in the fast suite proves the world is connected on foot.
+//
+// **Walked to the gap rather than into the trees** (2026-08-15). It used to aim
+// at `woods` — the middle of the wood — and it failed on that last leg roughly
+// every other run: `never reached landmark woods: player 914,1620`, which is a
+// hundred and fifty pixels short, wedged on a trunk with the planner re-routing
+// round it until it ran out of attempts. The claim was never about the last four
+// tiles. `woods_gap` is the way in, it stands on open ground, and it is *further*
+// from her front door than the middle of the wood is — 1656 px against 1331 —
+// so the crossing this walks is longer than the one it replaced, and the leg
+// that was thrown away is the one that could not be steered. Being *in* the
+// wood, which is what the toadstool needs, is a teleport now.
 test('the Mystic Woods can be reached on foot', { tag: '@slow' }, async ({ page }) => {
   const { errors } = await bootGame(page);
 
   const start = await readHooks(page);
-  const woods = start.landmarks.find((m) => m.id === 'woods')!;
+  const gap = start.landmarks.find((m) => m.id === 'woods_gap')!;
   expect(
-    Math.hypot(woods.x - start.player.x, woods.y - start.player.y),
-    'the wood is a long way from her front door',
+    Math.hypot(gap.x - start.player.x, gap.y - start.player.y),
+    'the way into the wood is a long way from her front door',
   ).toBeGreaterThan(start.camera.width);
 
   // No teleport: this is the test that says the world is actually connected.
-  await walkToLandmark(page, 'woods', 120);
+  await walkToLandmark(page, 'woods_gap', 120);
 
   const there = await readHooks(page);
   expect(there.room, 'she walked there, she did not fall out of the world').toBe('outside');
   expect(
-    Math.hypot(woods.x - there.player.x, woods.y - there.player.y),
-    'she is standing in the wood',
+    Math.hypot(gap.x - there.player.x, gap.y - there.player.y),
+    'she is standing in the gap in the treeline',
   ).toBeLessThanOrEqual(120);
 
-  // And the wood has something in it worth having walked to.
-  await walkToProp(page, 'woods_toadstool');
+  // And the wood has something in it worth having walked to. Stood by rather
+  // than walked to: the journey is over, and the last four tiles of it were what
+  // used to make this test a coin toss.
+  await standByProp(page, 'woods_toadstool');
   await tap(page, 'KeyZ');
   const toadstool = await readHooks(page);
   expect(toadstool.sparkles, 'the toadstool takes a press').toBe(1);

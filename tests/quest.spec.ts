@@ -4,6 +4,7 @@ import {
   isBlocked,
   readHooks,
   standAt,
+  standByOneOf,
   standByProp,
   standByRock,
   standByTree,
@@ -963,7 +964,9 @@ test('the bunny rescue, the faerie quest after it, and a night that says both', 
   // about and nothing in her pocket. It costs her nothing and it names the fix
   // rather than the failure, which is what every "no" in this game does.
   await afterInstruction(page, 'dad_quest_carrots');
-  await standByProp(page, freed.bunnies[0]!.id);
+  // Any of the three: they came out through the same gap together, so which one
+  // she happens to be nearest is not something the world can be asked to fix.
+  await standByOneOf(page, freed.bunnies.map((b) => b.id));
   await tap(page, 'KeyZ');
   const empty = await readHooks(page);
   expect(empty.voice.lineId, 'the bunny wants a carrot, says she').toBe('seraphina_need_carrot');
@@ -1007,30 +1010,35 @@ test('the bunny rescue, the faerie quest after it, and a night that says both', 
     const loose = (await readHooks(page)).bunnies.filter((b) => b.state === 'loose');
     expect(loose.length, String(4 - trip) + ' of them still out there').toBe(4 - trip);
 
-    await standByProp(page, loose[0]!.id);
+    // Whichever one she ends up in front of, rather than a named one: three
+    // bunnies released at the same gap can stand close enough together that no
+    // tile is nearer one than the others, and which of them the dot lands on is
+    // not a rule the game has. What she caught is what the assertions are about.
+    const caught = await standByOneOf(page, loose.map((b) => b.id));
     for (let press = 0; press < 5; press++) {
       if ((await readHooks(page)).quest.following) break;
       await tap(page, 'KeyZ');
     }
 
     const tagged = await readHooks(page);
-    expect(tagged.quest.following, 'one of them is walking behind her').toBe(loose[0]!.id);
-    expect(bunnyState(tagged, loose[0]!.id)).toBe('following');
+    expect(tagged.quest.following, 'one of them is walking behind her').toBe(caught);
+    expect(bunnyState(tagged, caught)).toBe('following');
     expect(tagged.quest.held.length, 'and the carrot went with it').toBe(3 - trip);
 
     // The funny refusal, on the first trip only — once is the claim, and asking
     // it three times is three page round trips for the same answer.
-    if (trip === 1 && loose[1]) {
-      await standByProp(page, loose[1].id);
+    const others = loose.filter((b) => b.id !== caught).map((b) => b.id);
+    if (trip === 1 && others.length) {
+      const second = await standByOneOf(page, others);
       await waitForQuiet(page);
       await tap(page, 'KeyZ');
-      const second = await readHooks(page);
-      expect(second.voice.lineId, 'one bunny at a time, and she says so').toBe(
+      const refused = await readHooks(page);
+      expect(refused.voice.lineId, 'one bunny at a time, and she says so').toBe(
         'seraphina_one_bunny',
       );
-      expect(second.quest.following, 'the first one is still the one following').toBe(loose[0]!.id);
-      expect(second.quest.held.length, 'and no second carrot was spent').toBe(3 - trip);
-      expect(bunnyState(second, loose[1].id), 'the second one is still loose').toBe('loose');
+      expect(refused.quest.following, 'the first one is still the one following').toBe(caught);
+      expect(refused.quest.held.length, 'and no second carrot was spent').toBe(3 - trip);
+      expect(bunnyState(refused, second), 'the second one is still loose').toBe('loose');
     }
 
     // Home. Walking into the den is the whole of the deposit; there is nothing
@@ -1051,7 +1059,7 @@ test('the bunny rescue, the faerie quest after it, and a night that says both', 
 
     const dropped = await readHooks(page);
     expect(dropped.quest.following, 'nothing is following her now').toBeNull();
-    expect(bunnyState(dropped, loose[0]!.id), 'that one lives here').toBe('home');
+    expect(bunnyState(dropped, caught), 'that one lives here').toBe('home');
 
     // ...and Dad counts down what is left, in a clip cut knowing the number.
     if (trip < 3) {

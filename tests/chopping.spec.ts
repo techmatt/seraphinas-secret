@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import {
   bootGame,
+  framesPass,
   isBlocked,
   readHooks,
   standByProp,
@@ -284,6 +285,14 @@ test('three whacks fell a tree, two more give the ground back', async ({ page })
   expect(treeNow(after, fixed.id).state, 'but it is still a whole tree').toBe('standing');
   expect(isBlocked(after, fixed.x, fixed.y), 'and still solid').toBe(true);
 
+  // --- and a swing with nothing under it ------------------------------------
+  //
+  // Folded in here rather than booted on its own (2026-08-15): it is a third
+  // thing the axe does, this is the boot the axe is already being swung in, and
+  // it ends outside — which the coloured-buttons boot does not, because the last
+  // thing that one does is open the front door.
+  await swingAtNothing(page);
+
   expect(errors, 'no uncaught page errors').toEqual([]);
 });
 
@@ -437,12 +446,10 @@ test('the coloured buttons: blue cycles the row, green takes what is in front of
  * would also be true of a swing cancelled the moment she moved, and frames alone
  * would be true of the old locked version.
  */
-test('a swing at nothing is a whole swing, and she can walk through one', async ({ page }) => {
-  const { errors } = await bootGame(page);
-
+async function swingAtNothing(page: Page) {
   const start = await readHooks(page);
   await teleport(page, emptyGround(start));
-  await page.waitForTimeout(200);
+  await framesPass(page, 4, 200);
 
   const before = await readHooks(page);
   const near = (t: { x: number; y: number }) =>
@@ -501,9 +508,7 @@ test('a swing at nothing is a whole swing, and she can walk through one', async 
     walking.anims.every((anim) => anim.startsWith('chop')),
     `the chop owned the animation throughout — saw ${walking.anims.join(', ')}`,
   ).toBe(true);
-
-  expect(errors, 'no uncaught page errors').toEqual([]);
-});
+}
 
 /**
  * Swing and walk at the same time, sampled inside the page — for the same reason

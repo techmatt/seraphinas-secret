@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
 import {
   bootGame,
+  framesPass,
   readHooks,
   standNear,
   tap,
   waitForVoice,
+  walk,
+  walkAndRead,
   type Hooks,
   type Snapshot,
 } from './harness';
@@ -37,11 +40,66 @@ const npc = (hooks: Snapshot, id: string) => {
  * been taken off the board. Which is worth the reordering on its own: taking one quest is
  * what puts the other person back to being an ordinary person, and that is the
  * whole of "one quest at a time" seen from the pavement.
+ *
+ * How she is *drawn* is asked first, folded in from `player.spec` (2026-08-15).
+ * That was a page load of its own to hold four keys for a quarter of a second
+ * each, and this is the boot that is already standing in the street she would
+ * have walked down. It has to come first, before anything below teleports her:
+ * "she idles the way the map spawns her" is a claim about the spawn.
  */
 test('people can be walked through, pressed, and answer over their own heads', async ({ page }) => {
   const { errors } = await bootGame(page);
   await waitForVoice(page);
 
+  // --- how she is drawn, and which way she faces ----------------------------
+  const spawned = await readHooks(page);
+
+  // The art is a licensed pack that lives outside the repo and is copied in by
+  // `npm run assets:sync`. A missing sheet is not an exception in Phaser — she
+  // would animate away as a green square — so this is the assertion that fails
+  // when the pipeline has not run.
+  expect(spawned.player.artLoaded, 'every layer of her sprite loaded').toBe(true);
+
+  // Standing still is an animation of its own, not a held frame.
+  expect(spawned.player.anim, 'she idles the way the map spawns her').toBe('idle-down');
+  expect(spawned.player.facing).toBe('down');
+
+  const down = await walkAndRead(page, 'ArrowDown', 250);
+  expect(down.player.facing, 'down turns her towards the room').toBe('down');
+  expect(down.player.anim).toBe('walk-down');
+
+  const up = await walkAndRead(page, 'ArrowUp', 250);
+  expect(up.player.facing, 'up turns her away').toBe('up');
+  expect(up.player.anim).toBe('walk-up');
+
+  const right = await walkAndRead(page, 'ArrowRight', 250);
+  expect(right.player.facing).toBe('right');
+  expect(right.player.anim).toBe('walk-right');
+  expect(right.player.flipped, 'the sheet is drawn facing right').toBe(false);
+
+  // The pack draws down, up and right only; left is the author's stated intent
+  // for a flip, so there is no `walk-left` to find. If one ever appears here,
+  // something has invented an animation the art does not have.
+  const left = await walkAndRead(page, 'ArrowLeft', 250);
+  expect(left.player.facing, 'she is facing left').toBe('left');
+  expect(left.player.anim, 'and doing it with the right-hand row').toBe('walk-right');
+  expect(left.player.flipped, 'mirrored').toBe(true);
+
+  // Letting go idles her where she stands, still facing the way she went.
+  await walk(page, 'ArrowUp', 250);
+  const stopped = await readHooks(page);
+  expect(stopped.player.anim, 'the walk stops').toBe('idle-up');
+  expect(stopped.player.facing, 'the facing does not').toBe('up');
+
+  await walk(page, 'ArrowLeft', 250);
+  const stoppedLeft = await readHooks(page);
+  expect(stoppedLeft.player.anim, 'and an idle is mirrored the same way a walk is').toBe(
+    'idle-right',
+  );
+  expect(stoppedLeft.player.flipped).toBe(true);
+
+  // --- and then the people in it --------------------------------------------
+  //
   // No collision is deliberate: a four-year-old aiming a thumbstick pins herself
   // on anything that stands its ground, and being stuck behind her own sister is
   // a fail state with a friendly face on it.
@@ -57,7 +115,7 @@ test('people can be walked through, pressed, and answer over their own heads', a
     ([x, y]) => (window as unknown as { __seraphina: Hooks }).__seraphina.teleport(x!, y!),
     [morgana.x, morgana.y],
   );
-  await page.waitForTimeout(200);
+  await framesPass(page, 4, 200);
   const inside = await readHooks(page);
   expect(
     Math.hypot(inside.player.x - morgana.x, inside.player.y - morgana.y),

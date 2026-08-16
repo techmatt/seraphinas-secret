@@ -8,13 +8,46 @@
  * costs minutes per test, and `world.spec.ts` already proves on foot that the
  * places connect. Nothing here asserts anything a screenshot cannot show.
  *
- * All three are `@slow`, and this file is the reason that tag exists: twenty-one
- * framings between them, six assertions, and an output nothing reads until
- * somebody writes a report. `npm run test:slow` is what regenerates them.
+ * All three are `@slow`, and this file is the reason that tag exists:
+ * twenty-eight framings between them — twenty-one plain and the seven with the
+ * hitbox overlay up, which were a spec of their own until 2026-08-15 — seven
+ * assertions, and an output nothing reads until somebody writes a report.
+ * `npm run test:slow` is what regenerates them.
  */
 
 import { test, expect } from '@playwright/test';
-import { bootGame, fromAbove, readHooks, snap, standAt, walkThroughDoorway } from './harness';
+import {
+  bootGame,
+  fromAbove,
+  readHooks,
+  snap,
+  standAt,
+  walkThroughDoorway,
+  withHitboxes,
+} from './harness';
+
+/**
+ * The hitbox pictures were `hitboxes.spec`, and are the second column here now
+ * (2026-08-15). Every one of its seven framings was already a stop on this tour,
+ * so it was paying for a page load and seven teleports to stand in seven places
+ * this test was going to stand in anyway. Photographing both from one stop is
+ * one extra picture and no extra journey.
+ *
+ * They are the tree-dense framings and the boundary. Whatever a tree's collision
+ * does wrong it does seventy times over in the first three; the last four are
+ * where what the overlay has to show is a *continuous* run of solid cells with
+ * no walkable air in it. That the overlay turns on and off at all, and changes
+ * nothing while it is up, is `world.spec`'s claim rather than a picture's.
+ */
+const HITBOXES: Record<string, string> = {
+  woods: '40-hitboxes-woods.png',
+  woods_gap: '41-hitboxes-woods-gap.png',
+  clearing: '42-hitboxes-clearing.png',
+  cave: '43-hitboxes-cliff-cave.png',
+  cliff: '44-hitboxes-cliff.png',
+  fence_east: '45-hitboxes-fence-east.png',
+  fence_south: '46-hitboxes-fence-south.png',
+};
 
 test('the exterior, landmark by landmark', { tag: '@slow' }, async ({ page }) => {
   const { errors } = await bootGame(page);
@@ -39,6 +72,8 @@ test('the exterior, landmark by landmark', { tag: '@slow' }, async ({ page }) =>
   for (const [id, file] of places) {
     await standAt(page, id);
     await snap(page, file);
+    const overlay = HITBOXES[id];
+    if (overlay) await withHitboxes(page, () => snap(page, overlay));
   }
 
   // The whole map at once. Everything above is a close-up, and "the world
@@ -49,6 +84,7 @@ test('the exterior, landmark by landmark', { tag: '@slow' }, async ({ page }) =>
   const seen = await readHooks(page);
   expect(seen.room, 'still outside after the tour').toBe('outside');
   expect(seen.player.artLoaded, 'every texture the world asked for arrived').toBe(true);
+  expect(seen.hitboxes, 'and the overlay is put away after it').toBe(false);
 
   expect(errors, 'no uncaught page errors').toEqual([]);
 });

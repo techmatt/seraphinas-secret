@@ -42,7 +42,7 @@ export const snap = (page: Page, file: string) => page.screenshot({ path: shot(f
  * Timed effects are the other kind and still wait in plain milliseconds: a
  * camera fade or a zoom tween takes as long as it says whatever the frame rate.
  */
-const framesPass = (page: Page, count: number, capMs: number) => {
+export const framesPass = (page: Page, count: number, capMs: number) => {
   const frames = page
     .evaluate((n) => {
       return new Promise<void>((resolve) => {
@@ -618,9 +618,9 @@ export async function walkToProp(page: Page, id?: string) {
  * radius and the nearest interactable, so the green dot is over this prop and a
  * press fires this prop — reached by teleport instead of on foot. For the tests
  * whose claim is about what a prop does when it is poked rather than about
- * getting to it. `smoke.spec` still walks up to the well and `world.spec` still
- * walks to the wood; those two are what prove the walking works, and everything
- * else was paying for the same journey again.
+ * getting to it. `world.spec` still walks up to the well and still walks the
+ * width of the map to the gap in the treeline; those two are what prove the
+ * walking works, and everything else was paying for the same journey again.
  *
  * It finishes by handing over to `walkToProp`, which returns immediately when
  * she is already close enough and closes the gap with a hop or two when the
@@ -638,6 +638,109 @@ export async function standByProp(page: Page, id: string) {
   );
   await framesPass(page, 4, 200);
   await walkToProp(page, id);
+}
+
+/**
+ * Stand her in front of whichever of these she can actually get in front of, and
+ * say which one it turned out to be.
+ *
+ * For the bunnies, and it takes a *list* rather than a name for the reason the
+ * list is the honest question. `standByProp` aims once and walks the last
+ * stride, which is right for a well: a well is where the reading said it was. A
+ * loose bunny is not — it picks a new spot inside its leash every second or two
+ * and hops off at 130 px/s — so the walk became a chase, and `travel` re-planned
+ * four times and gave up. That was the suite's standing flake.
+ *
+ * Teleporting instead of walking fixes the chase but not the rest of it, because
+ * the three of them are *released at the same gap* and head for it together. So
+ * their three recorded positions can be a few pixels apart, and "stand nearer
+ * bunny_1 than bunny_2" is then not a thing the world can be put into — there is
+ * no tile that satisfies it. Insisting on it is the test inventing a rule the
+ * game does not have: the dot goes over whichever is nearest, and a press fires
+ * that one, and which of three identically-placed bunnies that is, is not a
+ * claim about anything.
+ *
+ * So this asks the question the game answers. It aims at one of them, reads back
+ * which of them a press would actually fire — off the same list, by the same
+ * nearest-within-the-radius rule the scene uses — and hands that id to the
+ * caller to assert against.
+ */
+export async function standByOneOf(page: Page, ids: string[]): Promise<string> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const hooks = await readHooks(page);
+    // Round-robin the aim across the candidates: if one of them is somewhere she
+    // cannot be got alongside, the next attempt tries a different one rather
+    // than the same impossible spot eight times.
+    const wanted = hooks.interactables.filter((p) => ids.includes(p.id));
+    if (!wanted.length) throw new Error(`none of [${ids.join(', ')}] is in ${hooks.room}`);
+    const aim = wanted[attempt % wanted.length]!;
+
+    const spot = standableNear(hooks, aim);
+    await page.evaluate(
+      ([x, y]) => (window as unknown as { __seraphina: Hooks }).__seraphina.teleport(x!, y!),
+      [spot.x, spot.y],
+    );
+    await framesPass(page, 4, 200);
+
+    const landed = await readHooks(page);
+    const away = (m: { x: number; y: number }) =>
+      Math.hypot(m.x - landed.player.x, m.y - landed.player.y);
+    // Exactly `nearestInteractable`: the closest thing inside the radius, which
+    // is what the dot is drawn over and therefore what green will do.
+    const willFire = landed.interactables
+      .filter((thing) => away(thing) <= landed.interactRadius)
+      .sort((a, b) => away(a) - away(b))[0];
+    if (willFire && ids.includes(willFire.id)) return willFire.id;
+  }
+
+  // Say how near she got to each of them, because "never got in front of it" has
+  // two very different causes — out of reach, or in reach behind something else.
+  const last = await readHooks(page);
+  const how = last.interactables
+    .filter((p) => ids.includes(p.id))
+    .map((p) => `${p.id} ${Math.round(Math.hypot(p.x - last.player.x, p.y - last.player.y))}px`)
+    .join(', ');
+  throw new Error(
+    `never got in front of any of [${ids.join(', ')}]: she is at ${last.player.x},${last.player.y} ` +
+      `in ${last.room}, radius ${last.interactRadius}, and they are at ${how}`,
+  );
+}
+
+/**
+ * The nearest tile she can stand on to a point, over the grid the game collides
+ * against.
+ *
+ * `teleport` already slides her off anything solid, but it slides her to the
+ * nearest standable tile *as the crow flies* — so a bunny sitting on one of the
+ * pen's own trunks puts her outside the ring while the bunny is inside it, two
+ * tiles and a wall away, and no number of retries fixes a frozen reading. One
+ * tile is 64 px against an interact radius of 98, so the tile beside the target
+ * is still well within reach; four tiles out is further than the radius and is
+ * only there to stop the search running off the map.
+ */
+function standableNear(hooks: Snapshot, to: { x: number; y: number }): { x: number; y: number } {
+  if (!isBlocked(hooks, to.x, to.y)) return to;
+  const { tile } = hooks.world;
+
+  for (let ring = 1; ring <= 4; ring++) {
+    let best: { x: number; y: number } | null = null;
+    let nearest = Infinity;
+    for (let dc = -ring; dc <= ring; dc++) {
+      for (let dr = -ring; dr <= ring; dr++) {
+        if (Math.max(Math.abs(dc), Math.abs(dr)) !== ring) continue;
+        const x = to.x + dc * tile;
+        const y = to.y + dr * tile;
+        if (isBlocked(hooks, x, y)) continue;
+        const gap = Math.hypot(x - to.x, y - to.y);
+        if (gap < nearest) {
+          nearest = gap;
+          best = { x, y };
+        }
+      }
+    }
+    if (best) return best;
+  }
+  return to;
 }
 
 /**
