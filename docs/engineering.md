@@ -211,7 +211,9 @@ The first real contact. Five whole-profile batches, 76 lines, 155 s of audio.
   scores 0.00 and is followed by a hole of 0.4 s or more; the previous clip's
   last word has a near-zero-width span. Neither needs a re-record — the audio is
   all there in the batch WAV — but it does need a cutter that looks at the
-  longest silence rather than the quietest instant.
+  longest silence rather than the quietest instant. `voice.spec`'s every-word-has
+  -a-duration assertion catches this, but only when the span is exactly zero: it
+  failed on `morgana_play` and let `seraphina_campfire`'s 0.02 s "fire!" through.
 - **Alignment is much cheaper on real speech than the simulated estimate.**
   0.075 s per second of audio: the 51 s seraphina batch aligned in 4.6 s.
 - **Word timings land on the audio.** 448 words, mean lag 0.011 s, median
