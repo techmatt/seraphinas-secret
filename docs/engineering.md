@@ -218,8 +218,9 @@ The first real contact. Five whole-profile batches, 76 lines, 155 s of audio.
   real gap started *after* the next line's first word was supposed to have
   ended, because that word is the one the aligner misplaces, so the search runs
   on to the end of the second word too. Re-cutting both batches with that moved
-  exactly those two boundaries and left the other 41 identical to the
-  millisecond.
+  exactly those two of their 41 boundaries and left the other 39 identical to
+  the millisecond. Dry-run over the three batches not re-cut, one of their 30
+  boundaries would move, by 0.115 s inside a 1.07 s silence.
 - **The signature of a mis-cut, if it happens again**: a clip whose first word
   scores 0.00 and is followed by a hole of 0.4 s or more, with a near-zero-width
   span on the previous clip's last word. It never needs a re-record — the audio
