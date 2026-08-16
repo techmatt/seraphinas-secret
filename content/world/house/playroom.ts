@@ -1,5 +1,8 @@
 /**
- * The playroom: bottom right, parquet, and the room the front door opens into.
+ * The playroom: bottom right, parquet, and the far end of the downstairs from
+ * her bed. It was the room the front door opened into until 2026-08-16, when
+ * the door moved to her own end of the floor — so it is somewhere she goes now
+ * rather than somewhere she lands.
  *
  * The arrangement is the round rug with the toybox in the middle of it and
  * something to sit on all round — two stools, two mushrooms and a low table off

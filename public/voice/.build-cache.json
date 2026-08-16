@@ -730,6 +730,100 @@
       "duration": 2.369
     }
   },
+  "dad_breakfast_slept": {
+    "hash": "82ad6db41324fbf7",
+    "entry": {
+      "id": "dad_breakfast_slept",
+      "speaker": "dad",
+      "text": "Did you sleep well, sweetheart?",
+      "audio": "voice/dad_breakfast_slept.mp3",
+      "words": [
+        {
+          "word": "Did",
+          "start": 0.106,
+          "end": 0.314
+        },
+        {
+          "word": "you",
+          "start": 0.342,
+          "end": 0.467
+        },
+        {
+          "word": "sleep",
+          "start": 0.494,
+          "end": 0.856
+        },
+        {
+          "word": "well,",
+          "start": 0.869,
+          "end": 1.189
+        },
+        {
+          "word": "sweetheart?",
+          "start": 1.356,
+          "end": 2.05
+        }
+      ],
+      "duration": 2.05
+    }
+  },
+  "dad_breakfast_bigday": {
+    "hash": "c5877a6315d2571a",
+    "entry": {
+      "id": "dad_breakfast_bigday",
+      "speaker": "dad",
+      "text": "We have a big fun day ahead of us!",
+      "audio": "voice/dad_breakfast_bigday.mp3",
+      "words": [
+        {
+          "word": "We",
+          "start": 0.106,
+          "end": 0.328
+        },
+        {
+          "word": "have",
+          "start": 0.356,
+          "end": 0.508
+        },
+        {
+          "word": "a",
+          "start": 0.522,
+          "end": 0.619
+        },
+        {
+          "word": "big",
+          "start": 0.647,
+          "end": 0.911
+        },
+        {
+          "word": "fun",
+          "start": 0.939,
+          "end": 1.203
+        },
+        {
+          "word": "day",
+          "start": 1.231,
+          "end": 1.425
+        },
+        {
+          "word": "ahead",
+          "start": 1.453,
+          "end": 1.717
+        },
+        {
+          "word": "of",
+          "start": 1.731,
+          "end": 1.856
+        },
+        {
+          "word": "us!",
+          "start": 1.883,
+          "end": 2.203
+        }
+      ],
+      "duration": 2.203
+    }
+  },
   "morgana_early": {
     "hash": "2f36ae2d425e98f9",
     "entry": {
@@ -817,6 +911,53 @@
         }
       ],
       "duration": 2.078
+    }
+  },
+  "morgana_breakfast_outside": {
+    "hash": "e3a2ab3538e690d4",
+    "entry": {
+      "id": "morgana_breakfast_outside",
+      "speaker": "morgana",
+      "text": "After breakfast I will go play outside!",
+      "audio": "voice/morgana_breakfast_outside.mp3",
+      "words": [
+        {
+          "word": "After",
+          "start": 0.097,
+          "end": 0.475
+        },
+        {
+          "word": "breakfast",
+          "start": 0.486,
+          "end": 1.1
+        },
+        {
+          "word": "I",
+          "start": 1.111,
+          "end": 1.229
+        },
+        {
+          "word": "will",
+          "start": 1.241,
+          "end": 1.406
+        },
+        {
+          "word": "go",
+          "start": 1.418,
+          "end": 1.607
+        },
+        {
+          "word": "play",
+          "start": 1.618,
+          "end": 1.913
+        },
+        {
+          "word": "outside!",
+          "start": 1.925,
+          "end": 2.55
+        }
+      ],
+      "duration": 2.55
     }
   },
   "sneak_allnight": {
@@ -921,6 +1062,48 @@
         }
       ],
       "duration": 2.514
+    }
+  },
+  "sneak_breakfast_wizard": {
+    "hash": "35f50dfc6b8aa8b5",
+    "entry": {
+      "id": "sneak_breakfast_wizard",
+      "speaker": "sneak",
+      "text": "A wizard needs a good breakfast.",
+      "audio": "voice/sneak_breakfast_wizard.mp3",
+      "words": [
+        {
+          "word": "A",
+          "start": 0.098,
+          "end": 0.206
+        },
+        {
+          "word": "wizard",
+          "start": 0.218,
+          "end": 0.675
+        },
+        {
+          "word": "needs",
+          "start": 0.687,
+          "end": 0.975
+        },
+        {
+          "word": "a",
+          "start": 0.988,
+          "end": 1.072
+        },
+        {
+          "word": "good",
+          "start": 1.084,
+          "end": 1.348
+        },
+        {
+          "word": "breakfast.",
+          "start": 1.36,
+          "end": 2.093
+        }
+      ],
+      "duration": 2.093
     }
   },
   "dad_morning_hi": {

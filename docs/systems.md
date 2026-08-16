@@ -86,7 +86,20 @@ walked across the village to find and did not.
 `isAway` is the union of the two — so storytime still moves Morgana to the rug
 and the bunny rescue still moves Dad to the den, whether or not the morning has
 ended. Idle lines are per-state: `TABLE_LINES` at breakfast, the map file's
-`lines` once scattered.
+`lines` once scattered — three apiece at the table since 2026-08-16, cycled and
+looped by `Npc.say` like every other idle list.
+
+**Nothing is offered at breakfast** (Matt, 2026-08-16). The day's jobs begin
+when she first goes outside, and stay available if she comes back in.
+`RoomScene.offerFrom` is the whole of it — a one-line wrapper round
+`quests.offerFrom` that answers null while the schedule says breakfast, used by
+the three places that ask: the thought bubbles, the green button and
+`hooks.quest.offers`. The engine is untouched and deliberately so: it knows
+nothing about the time of day, and `schedule.ts` already imports it. An *active*
+quest is unaffected — `offerFrom` is already null while one is running, so the
+instruction and the giver's line still work at the table — and there is no way
+to reach breakfast holding one, because only a night puts the morning back and a
+night clears the store.
 
 Pottering is `Npc.setRoam` / `Npc.tick`, at a third of her walking speed with a
 pause at each end, and every target is checked against `TileWorld.canStand`
@@ -106,6 +119,27 @@ schedule. Coins are the one exclusion and it lives in
 
 The sequence is `RoomScene.goToSleep` (bed, two presses). Ordering matters: the
 recap reads a store snapshot *before* the night clears it.
+
+Two rules either side of those presses, both from 2026-08-16:
+
+- **When.** `RoomScene.sleepable` — her bed sleeps once she has been outside
+  today and not before, which is the schedule's own one-way flag rather than a
+  clock. Dusk is not consulted and never was. Over breakfast the bed is an
+  ordinary talking prop.
+- **How long the question stands.** `SLEEP_WINDOW`, six seconds from the press
+  that asked. It used to be the live balloon alone, which is 1.7 seconds — the
+  length of `seraphina_bed` — so anybody who listened to the sentence before
+  answering was answering a question that had been withdrawn, and only mashing
+  green got to bed. Saying no is still free three ways: walk away (the dot
+  leaves the bed), let anything else speak (`sleepOffered` wants an empty
+  balloon), or run the clock out. Red clears the clock by hand, because
+  stopping the balloon is what red does.
+
+Her bed also carries a light of its own — `RoomScene.markHerBed`, the objective
+shimmer at 210/0.5 in pink, always on, standing in for the small amber glow
+`makeProp` gives every talking prop. It says whose bed it is, not that it is
+bedtime. `BED` lives in `world/scenery.ts` because that is the file that has to
+know *not* to light it.
 
 ## Day clock
 
@@ -324,6 +358,21 @@ a time, so a wall taken diagonally slides rather than sticks.
 composes them. A room is written as the *floor*; the generator raises the walls.
 Passages between rooms are `openings` and are walked through with no transition;
 `src/world/Doorway.ts` handles the ones that change zone.
+
+Two rulings on that plan, both 2026-08-16:
+
+- **Only the wall she crosses vertically survives.** A gap in a horizontal run
+  has three tiles of lit wall face standing either side of it and reads as a
+  door; a vertical run is one tile of timber seen edge-on and reads as nothing
+  at all. So column 19 is cut top to bottom on both storeys — the two halves of
+  each floor join openly, and the floor pattern changing under her feet is what
+  says where one room ends. The three rows of face at the head of each storey
+  keep their post, because that one is seen face-on.
+- **The front door is in her own end of the downstairs**, not the playroom's
+  corner: she has to see her bed when she comes home. The camera is clamped to
+  the world, so standing a stride inside the door shows the bed with room to
+  spare. Which side of the plan the door is on says nothing about the facade
+  outside — separate zones, and the facade is off screen by then.
 
 The cave is `content/world/cave/index.ts`. Zones are listed in
 `src/world/zones.ts` — adding one is a layout, a `world:build`, and a name.

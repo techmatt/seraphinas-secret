@@ -92,11 +92,18 @@ const TABLE: Record<string, { x: number; y: number; facing: QuestGuest['facing']
  * sentence about where Dad is standing, and he is not standing there. These are
  * about the meal and about who everybody is now — which is the one place the
  * new canon gets said out loud rather than only written down.
+ *
+ * **Three each, cycled in order and looping** (Matt, 2026-08-16). Nothing here
+ * does the cycling — `Npc.say` already walks a list and wraps, which is what
+ * every idle pair in the game has always done — so a longer breakfast is a
+ * longer list and no code. Three rather than two because breakfast is the beat
+ * she is asked to stand still in, and the second press being the last one made
+ * it a beat with two things in it.
  */
 const TABLE_LINES: Record<string, string[]> = {
-  dad: ['dad_breakfast'],
-  morgana: ['morgana_early', 'morgana_breakfast'],
-  sneak: ['sneak_allnight', 'sneak_hideout'],
+  dad: ['dad_breakfast', 'dad_breakfast_slept', 'dad_breakfast_bigday'],
+  morgana: ['morgana_early', 'morgana_breakfast', 'morgana_breakfast_outside'],
+  sneak: ['sneak_allnight', 'sneak_hideout', 'sneak_breakfast_wizard'],
 };
 
 /** Which sheet each of them is drawn from; the same keys `people.ts` uses. */

@@ -32,7 +32,8 @@ export const HOUSE: ZoneLayout = {
   doorways: [
     {
       id: 'house_to_outside',
-      x: 28,
+      // Moved with FRONT_DOOR on 2026-08-16, and it does not move without it.
+      x: 10,
       y: 27.2,
       w: 2,
       h: 1.8,

@@ -3,6 +3,7 @@ import {
   bootGame,
   framesPass,
   readHooks,
+  standByProp,
   standNear,
   stepOutside,
   tap,
@@ -170,9 +171,35 @@ test('people can be walked through, pressed, and answer over their own heads', a
   }
   // Their breakfast lines, not their outdoor ones: what somebody says is a fact
   // about where they are standing, and Dad is not outside his shed.
-  expect(at('dad').lines, 'his table line').toEqual(['dad_breakfast']);
-  expect(at('morgana').lines, 'hers').toEqual(['morgana_early', 'morgana_breakfast']);
-  expect(at('sneak').lines, 'his').toEqual(['sneak_allnight', 'sneak_hideout']);
+  //
+  // Three each since 2026-08-16, because the second press being the last one
+  // made breakfast a beat with two things in it.
+  expect(at('dad').lines, 'his table lines').toEqual([
+    'dad_breakfast',
+    'dad_breakfast_slept',
+    'dad_breakfast_bigday',
+  ]);
+  expect(at('morgana').lines, 'hers').toEqual([
+    'morgana_early',
+    'morgana_breakfast',
+    'morgana_breakfast_outside',
+  ]);
+  expect(at('sneak').lines, 'his').toEqual([
+    'sneak_allnight',
+    'sneak_hideout',
+    'sneak_breakfast_wizard',
+  ]);
+
+  // --- and nobody is asking her to do anything yet ---------------------------
+  //
+  // The morning is quests-free (Matt, 2026-08-16). Three thought bubbles round
+  // one table turned the only beat in the day that is about her family into a
+  // queue of errands; the jobs begin when she first goes outside, which is the
+  // assertion further down. The list and the count are both asked because they
+  // are different failures: `offers` is what the game would say if pressed, and
+  // `markers` is what is actually hanging over their heads.
+  expect(table.quest.offers, 'nobody has anything to ask over breakfast').toEqual([]);
+  expect(table.quest.markers, 'so there is not a cloud in the kitchen').toBe(0);
 
   // Somebody who potters still answers, and the balloon still lands on them —
   // which is the one thing a moving speaker could break. Asked of Dad rather
@@ -183,6 +210,12 @@ test('people can be walked through, pressed, and answer over their own heads', a
   const overBreakfast = await readHooks(page);
   expect(overBreakfast.voice.bubble.speaker, 'his balloon, over him').toBe('dad');
   expect(overBreakfast.voice.words.length, 'with words to light up').toBeGreaterThan(0);
+  // And what comes out is his breakfast chatter rather than a job. This is the
+  // other half of the offers claim above and the sharper one: `offers` says the
+  // clouds are down, and this says the green button agrees with them — without
+  // the gate, the first press on Dad at the table is the bunny rescue's opening
+  // line and the second one starts it.
+  expect(overBreakfast.voice.lineId, 'the first thing he says at the table').toBe('dad_breakfast');
 
   // And he stands still for the length of it, which is the half that could
   // break: the balloon is anchored where the speaker was when it went up, so
@@ -199,6 +232,58 @@ test('people can be walked through, pressed, and answer over their own heads', a
     ),
     'he stands still while he is talking to her',
   ).toBeLessThan(4);
+
+  // --- and pressing again walks his list, in order, for ever -----------------
+  //
+  // The cycle is `Npc.say` and always was; what 2026-08-16 changed is that
+  // there is now more than one thing at the far end of it. Asked of the wrap as
+  // well as of the order, because "three lines then silence" and "three lines
+  // then round again" are the same test up to the fourth press.
+  //
+  // Pressed until the line actually changes rather than exactly once: a press
+  // that lands inside a frame the page skipped is gone, and asking again only
+  // ever asks again. Which is safe here precisely because the three are
+  // distinct — a repeat reading means the press did not land.
+  const nextFromDad = async (was: string | null) => {
+    for (let press = 0; press < 5; press++) {
+      // He potters between sentences and two tiles of roam is wider than the
+      // green button's reach, so she is put back beside him before each press
+      // rather than once at the top.
+      await standNear(page, 'dad', { y: 80 });
+      await tap(page, 'KeyZ');
+      const now = (await readHooks(page)).voice.lineId;
+      if (now !== was) return now;
+    }
+    throw new Error(`he said nothing new after ${was}`);
+  };
+  const second = await nextFromDad('dad_breakfast');
+  const third = await nextFromDad(second);
+  const wrapped = await nextFromDad(third);
+  expect([second, third, wrapped], 'his three, in order, and then round again').toEqual([
+    'dad_breakfast_slept',
+    'dad_breakfast_bigday',
+    'dad_breakfast',
+  ]);
+
+  // --- and her bed will not take her back to bed -----------------------------
+  //
+  // Sleep is gated on having been outside at least once today (Matt,
+  // 2026-08-16), so over breakfast the bed is an ordinary talking prop: it says
+  // its line, sparkles, and the second press says it again. The two presses are
+  // deliberately back to back, which is the pattern that *does* end the day
+  // once she has been out — see `quest.spec`.
+  await standByProp(page, 'bed');
+  await tap(page, 'KeyZ');
+  await page.waitForFunction(
+    () => (window as unknown as { __seraphina: Hooks }).__seraphina.voice.lineId === 'seraphina_bed',
+    undefined,
+    { timeout: 20_000 },
+  );
+  await tap(page, 'KeyZ');
+  await framesPass(page, 6, 600);
+  const leaned = await readHooks(page);
+  expect(leaned.sleeps, 'the morning cannot be ended by leaning on the mattress').toBe(0);
+  expect(leaned.voice.lineId, 'it just says its line again').toBe('seraphina_bed');
 
   // --- and out into the village ----------------------------------------------
   expect(await stepOutside(page), 'out the front door').toBe('outside');

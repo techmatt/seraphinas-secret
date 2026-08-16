@@ -701,9 +701,21 @@ test('the yellow button remembers, the wrong tool cannot spoil it, a doorway doe
   expect(asked.sleeps, 'one press asks the question and nothing else').toBe(0);
   expect(asked.voice.bubble.speaker, 'in her own voice, over her own head').toBe('seraphina');
 
+  // And the yes is given *after* the sentence has finished, which is the whole
+  // of what was wrong with this until 2026-08-16: the offer used to be read off
+  // the live balloon and nothing else, so it lasted the 1.7 seconds the line
+  // takes and a grown-up who listened before answering could never get to bed.
+  // Waited on rather than slept through — the clip's length belongs to the
+  // recording, not to this test. See `SLEEP_WINDOW`.
+  await page.waitForFunction(
+    () => (window as unknown as { __seraphina: Hooks }).__seraphina.voice.lineId === null,
+    undefined,
+    { timeout: 20_000 },
+  );
+
   // Pressed until it takes rather than exactly once, the same as `acceptQuest`:
   // a press that lands inside a frame the page skipped is gone, and a repeat
-  // only ever asks again.
+  // only ever asks again. All five land well inside the window.
   for (let press = 0; press < 5; press++) {
     if ((await readHooks(page)).sleeps > 0) break;
     await tap(page, 'KeyZ');
@@ -779,10 +791,11 @@ test('the yellow button remembers, the wrong tool cannot spoil it, a doorway doe
   expect(morning.coins, 'her coins are the one thing the night leaves her').toBe(3);
   expect(morning.session.persistent.coins, 'on both sides of the seam').toBe(3);
 
-  // Teleported across the house to the front door rather than walked. That she
-  // can get from her bedroom to the yard is not this test's claim and it costs
-  // twenty-odd tiles of hopping to make; what is on the far side of the door is.
-  await standAt(page, 'playroom');
+  // Teleported to the front door rather than walked. That she can get from her
+  // bed to the yard is not this test's claim; what is on the far side of the
+  // door is. The bedroom's landmark is the aim because the door moved into that
+  // room's wall on 2026-08-16 — see `FRONT_DOOR`.
+  await standAt(page, 'bedroom');
   expect(await walkThroughDoorway(page), 'out into the new day').toBe('outside');
   const newDay = await readHooks(page);
   expect(newDay.quest.offers.sort(), 'and every job is going again').toEqual([

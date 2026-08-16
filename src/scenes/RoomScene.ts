@@ -33,6 +33,7 @@ import {
   rocksOf,
   walkToOf,
   type Gathered,
+  type Quest,
   type QuestPen,
   type QuestSpot,
   type RitualStep,
@@ -89,7 +90,7 @@ import {
 import { Npc, sheetFor } from '../world/Npc';
 import { SpellCircle } from '../world/SpellCircle';
 import { CURTAIN_DEPTH, playNightfall, playSunrise } from '../world/nightfall';
-import { makeProp, nudgeProp, type Prop } from '../world/scenery';
+import { BED, makeProp, nudgeProp, type Prop } from '../world/scenery';
 import { TileWorld } from '../world/TileWorld';
 import { toolBelt, type ToolId } from '../world/ToolBelt';
 import { makeLeafEmitter, TINY_TREE, Tree } from '../world/Tree';
@@ -187,13 +188,33 @@ interface Interactable {
 }
 
 /**
- * The catalog picture that means "a place to sleep".
+ * How long the bed's question stays on the table, from the press that asked it.
  *
- * Keyed off the image rather than the prop's id for the same reason the
- * campfire's smoke is — see `addSmoke`. A bed is a bed wherever the layout puts
- * one, and the day there is a second bedroom nothing here has to hear about it.
+ * It used to be exactly as long as the sentence, because the offer was read off
+ * the live balloon and nothing else — and `seraphina_bed` is 1.7 seconds long.
+ * So a grown-up who pressed green, listened to "My cozy bed. Time to sleep!",
+ * and then pressed green again got the same sentence a second time, for ever;
+ * only somebody mashing the button could ever get to bed. That is the whole of
+ * why Matt could not sleep (2026-08-16).
+ *
+ * Six seconds is the sentence plus a beat to decide in, which is what the offer
+ * was always meant to be. Every way of saying no is still free — see
+ * `sleepOffered` for the three of them.
  */
-const BED = 'bed';
+const SLEEP_WINDOW = 6000;
+
+/**
+ * How big a pool of light says "this bed is yours". See `markHerBed`.
+ *
+ * Measured against the two glows already in the room rather than picked: a
+ * talking prop's is 150 at 0.5 and the quest objective's is 118 at 0.5, so
+ * anything her bed gets has to be bigger than both or it is just another piece
+ * of furniture with a light under it.
+ */
+const BED_GLOW = { radius: 210, alpha: 0.5 };
+
+/** Her own pink, off the bed's own pixels: the pack's beds come six colours. */
+const BED_TINT = 0xffb0d8;
 
 /** What Dad calls out of the house when the light starts going. */
 const DAD_BEDTIME = 'dad_bedtime';
@@ -426,6 +447,11 @@ export class RoomScene extends Phaser.Scene {
    * `poke` and `goToSleep`.
    */
   private bed: Prop | null = null;
+  /**
+   * Scene time at the press that asked the bed's question, or minus infinity if
+   * nothing has. See `SLEEP_WINDOW` and `sleepOffered`.
+   */
+  private askedToSleepAt = Number.NEGATIVE_INFINITY;
   private doorways: Doorway[] = [];
   private trees: Tree[] = [];
   private npcs: Npc[] = [];
@@ -571,6 +597,7 @@ export class RoomScene extends Phaser.Scene {
     // create() has to be put back by hand.
     this.props = [];
     this.bed = null;
+    this.askedToSleepAt = Number.NEGATIVE_INFINITY;
     this.doorways = [];
     this.trees = [];
     this.npcs = [];
@@ -694,7 +721,10 @@ export class RoomScene extends Phaser.Scene {
       // Found by its picture rather than by its id, the same way the campfire's
       // smoke is: any bed anywhere is a place she can sleep, and the day the
       // house has two of them neither is a special case.
-      if (def.key === BED) this.bed = prop;
+      if (def.key === BED) {
+        this.bed = prop;
+        this.markHerBed(prop);
+      }
     }
     // Each tree is built with whatever she already did to it. The map file has
     // every one of them standing — it is the generator's output, and the
@@ -1245,7 +1275,7 @@ export class RoomScene extends Phaser.Scene {
        * before any is taken, none at all while one is running, and whatever she
        * has not done yet again the moment it is finished.
        */
-      offers: this.npcs.filter((npc) => quests.offerFrom(npc.id) !== null).map((n) => n.id),
+      offers: this.npcs.filter((npc) => this.offerFrom(npc.id) !== null).map((n) => n.id),
       markers: this.markers.length,
       slots: quests.slots.map((slot) => ({ ...slot })),
       held: [...quests.held],
@@ -1846,7 +1876,7 @@ export class RoomScene extends Phaser.Scene {
    * their own lines, exactly as before.
    */
   private whatTheySay(npc: Npc): string | null {
-    const offering = quests.offerFrom(npc.id);
+    const offering = this.offerFrom(npc.id);
     if (offering) {
       const { line, accepted } = quests.nextOfferLine(offering);
       if (accepted) this.tookTheJob(line);
@@ -1859,6 +1889,36 @@ export class RoomScene extends Phaser.Scene {
   }
 
   // --- the quest ------------------------------------------------------------
+
+  /**
+   * What this person has to ask her, *given the time of day* — and at breakfast
+   * the answer is always nothing (Matt, 2026-08-16).
+   *
+   * The day's jobs begin when she first goes outside. Three thought bubbles
+   * round the breakfast table turned the one beat in the day that is only about
+   * her family into a queue of errands, and a four-year-old asked three
+   * questions at once answers none of them. So the morning is quests-free and
+   * the offers come back with the scattering — including if she walks back in
+   * later, because this asks the schedule rather than a latch, and a quest that
+   * relocated somebody indoors (storytime) is unchanged by it.
+   *
+   * The one wrapper, used by all three places that ask: the clouds, the green
+   * button, and the hook the suite reads. Gating the engine itself would be the
+   * other way to write it and is the wrong one — `QuestEngine` knows nothing
+   * about the time of day, and `schedule.ts` already imports it, so teaching it
+   * back the other way would be a circle.
+   *
+   * An *active* quest is untouched: `offerFrom` is already null while one is
+   * running, so the instruction, the yellow dot and the giver's "what you are
+   * doing" line all still work at the table. There is no way to arrive at
+   * breakfast holding a job anyway — a night clears the store and is the only
+   * thing that puts the morning back — so that path is unreachable rather than
+   * merely handled.
+   */
+  private offerFrom(npcId: string): Quest | null {
+    if (schedule.state === 'breakfast') return null;
+    return quests.offerFrom(npcId);
+  }
 
   /**
    * She has a job. The bubble clears off his head, the world puts out whatever
@@ -2284,7 +2344,7 @@ export class RoomScene extends Phaser.Scene {
     // has been picked up and put down is a *different* Npc with the same id —
     // see `moveGuestsIn` — and a cloud still pointing at the destroyed one would
     // hang in the air over an empty patch of kitchen.
-    const wants = this.npcs.filter((npc) => quests.offerFrom(npc.id) !== null);
+    const wants = this.npcs.filter((npc) => this.offerFrom(npc.id) !== null);
     const unchanged =
       wants.length === this.markers.length &&
       wants.every((npc, i) => this.markers[i]!.npc === npc);
@@ -3365,6 +3425,37 @@ export class RoomScene extends Phaser.Scene {
       .setDepth(prop.y + 1);
   }
 
+  /**
+   * The pool of pink light that says *this bed is yours* (Matt, 2026-08-16).
+   *
+   * Every talking prop already breathes a small warm glow — that is what
+   * `makeProp` gives anything with a line, and it is a promise of a voice. Hers
+   * gets the objective shimmer on top of it: bigger, slower, and pink rather
+   * than amber, which in a room lit like this one is unmistakable from the far
+   * side of the house. The same machinery that marks what a quest is currently
+   * about, said about a thing instead of a job — which is the one sentence a
+   * four-year-old already knows how to read off a glow: *this one*.
+   *
+   * **Always on**, and not only once sleep is available. It is her bed all day,
+   * the marker has to mean the same thing every time she sees it, and a light
+   * that comes on at some point in the afternoon is a rule she has to work out
+   * rather than a place she recognises. What the glow says is whose bed it is;
+   * whether it will take her to bed is `sleepable`, and the bed says so out loud
+   * when it is poked.
+   *
+   * At the green dot, which for this prop is the middle of the bed's foot — so
+   * the pool spills up over the mattress and down onto the floor she has to
+   * stand on to press it. Centred on the picture instead, it lands halfway up
+   * the wall behind the headboard and lights the plaster rather than the bed.
+   *
+   * It is the *only* light on this prop: `makeProp` gives every talking thing a
+   * small amber one, and hers turns that off — two glows on the same object
+   * blend to warm white, which is exactly the colour her bed is not.
+   */
+  private markHerBed(bed: Prop): void {
+    makeShimmer(this, bed.x, bed.y, BED_TINT, BED_GLOW);
+  }
+
   private poke(prop: Prop): void {
     // The bed is the one prop that asks something rather than only answering.
     // The first press is an ordinary poke and says her sleepy line; a second
@@ -3378,6 +3469,10 @@ export class RoomScene extends Phaser.Scene {
       this.goToSleep();
       return;
     }
+    // And this press is the asking, whenever the bed is one that can be slept
+    // in. At breakfast it is not, so the bed is an ordinary talking prop and
+    // says its line and nothing else — see `sleepable`.
+    if (prop === this.bed && this.sleepable) this.askedToSleepAt = this.time.now;
 
     nudgeProp(this, prop);
     this.faeries?.cheer();
@@ -3489,18 +3584,45 @@ export class RoomScene extends Phaser.Scene {
   // --- going to bed ----------------------------------------------------------
 
   /**
+   * Whether her bed will take her to bed at all right now.
+   *
+   * **Once she has been outside today, and not before** (Matt, 2026-08-16). The
+   * old rule was no rule — the bed slept whenever it was poked twice — and the
+   * new one is not a clock either: it is the same one-way flag the family's
+   * schedule turns on her first step out of the front door. So the morning
+   * cannot be ended by leaning on the mattress she just got out of, and from
+   * then on the whole rest of the day is bedtime if she wants it to be. Dusk is
+   * not consulted and never was; the evening is a light level, not a gate.
+   *
+   * Everything downstream of the yes — the recap, the night, the reset — is
+   * unchanged.
+   */
+  private get sleepable(): boolean {
+    return this.bed !== null && schedule.state !== 'breakfast';
+  }
+
+  /**
    * Is the bed's question still on the table?
    *
-   * Read off the balloon rather than kept in a flag, and that is what makes
-   * every way of saying no free. Walking away takes the green dot off the bed,
-   * so the button cannot reach it; poking anything else replaces the line;
-   * letting it run out clears it by itself. There is nothing to remember to
-   * unset, so there is nothing that can be left set — which for a mechanic that
-   * ends the day is worth more than the flag would have cost.
+   * The balloon plus a clock, and it used to be the balloon alone: the offer
+   * lasted exactly as long as the sentence, which is 1.7 seconds, so a person
+   * who listened to it before answering was answering a question that had
+   * already been withdrawn. See `SLEEP_WINDOW`.
+   *
+   * Every way of saying no is still free, and there are three of them. Walking
+   * away takes the green dot off the bed, so the button cannot reach this at
+   * all. Anything else speaking — poking another prop, saying hello to somebody,
+   * the yellow dot — puts a different line in the balloon, and a balloon holding
+   * somebody else's words is not this question. And the clock runs out. The one
+   * thing that has to be unset by hand is the red button, because stopping the
+   * balloon is exactly what red does; see `cancelSleep`.
    */
   private get sleepOffered(): boolean {
+    if (!this.sleepable) return false;
     const line = this.bed?.def.line;
-    return line !== undefined && this.bubble.lineId === line;
+    if (line === undefined) return false;
+    if (this.bubble.lineId === line) return true;
+    return this.bubble.lineId === null && this.time.now - this.askedToSleepAt <= SLEEP_WINDOW;
   }
 
   /**
@@ -3514,6 +3636,9 @@ export class RoomScene extends Phaser.Scene {
   private cancelSleep(): void {
     if (!this.sleepOffered) return;
     this.bubble.stop();
+    // And the clock with it, because stopping the balloon is what red does and
+    // the clock would otherwise outlive the sentence it belongs to.
+    this.askedToSleepAt = Number.NEGATIVE_INFINITY;
     this.syncVoiceHooks();
   }
 

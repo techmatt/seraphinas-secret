@@ -109,6 +109,18 @@
     "note": "The breakfast table, and the whole of what he says there. Idle lines are per-schedule-state since 2026-08-16: dad_helper and dad_shed are about standing outside a shed, and at breakfast he is not. Matt's words, installed verbatim — no terminal stop, which costs nothing on a line with no mid-line punctuation to pause on. See src/state/schedule.ts."
   },
   {
+    "id": "dad_breakfast_slept",
+    "speaker": "dad",
+    "text": "Did you sleep well, sweetheart?",
+    "note": "His second at the table. Matt's words, installed verbatim (2026-08-16). The comma is mid-line and free; the question mark is terminal and costs nothing."
+  },
+  {
+    "id": "dad_breakfast_bigday",
+    "speaker": "dad",
+    "text": "We have a big fun day ahead of us!",
+    "note": "His third, and the only line in the game that says out loud that the day is hers to spend — which is the sentence the three quests are the answer to. Matt's words, verbatim."
+  },
+  {
     "id": "morgana_early",
     "speaker": "morgana",
     "text": "Big sisters get up early, you know",
@@ -121,6 +133,12 @@
     "note": "Her second at the table. Pressing green again wraps between the two, the way every idle pair in the game does."
   },
   {
+    "id": "morgana_breakfast_outside",
+    "speaker": "morgana",
+    "text": "After breakfast I will go play outside!",
+    "note": "Her third, and it tells her where her big sister will be once the morning scatters them — the pond, which is the one place the schedule puts Morgana. Matt's words, verbatim (2026-08-16)."
+  },
+  {
     "id": "sneak_allnight",
     "speaker": "sneak",
     "text": "I was up all night reading my spell book",
@@ -131,6 +149,12 @@
     "speaker": "sneak",
     "text": "Come visit my hideout next door later!",
     "note": "His second, and it is a signpost as well as a line: the facade he stands at once the morning has scattered them is his hideout, not his house — he is her big brother and he lives here (Matt, 2026-08-16). Trailing bang, nothing mid-line."
+  },
+  {
+    "id": "sneak_breakfast_wizard",
+    "speaker": "sneak",
+    "text": "A wizard needs a good breakfast.",
+    "note": "His third, and the one that says what he thinks he is. Matt's words, verbatim (2026-08-16)."
   },
   {
     "id": "dad_morning_hi",

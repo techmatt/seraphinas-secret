@@ -29,11 +29,25 @@ export interface Prop {
 /** Warm for things that talk; the glow is only ever a promise of a voice. */
 const GLOW_TINT = 0xffd9a0;
 
+/**
+ * The catalog picture that means "a place to sleep".
+ *
+ * Keyed off the image rather than the prop's id for the same reason the
+ * campfire's smoke is — see `RoomScene.addSmoke`. A bed is a bed wherever the
+ * layout puts one, and the day the house has two of them neither is a special
+ * case.
+ *
+ * It lives here rather than in the scene because this file is the one that has
+ * to *not* light it: her bed carries a bigger light of its own, hung by
+ * `RoomScene.markHerBed`, and two glows on one object come out warm white.
+ */
+export const BED = 'bed';
+
 export function makeProp(scene: Phaser.Scene, world: TileWorld, def: MapProp): Prop {
   const x = def.x * WORLD_SCALE;
   const y = def.y * WORLD_SCALE;
 
-  if (def.line) {
+  if (def.line && def.key !== BED) {
     const glow = makeGlow(scene, x, y, 150, GLOW_TINT, 0.5).setDepth(DEPTH.doorLight);
     // A slow breath: enough to pull a four-year-old's eye, not enough to nag.
     scene.tweens.add({

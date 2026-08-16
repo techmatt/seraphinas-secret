@@ -3,7 +3,7 @@
   "fallback": "edge-tts",
   "reviewScore": 0.4,
   "totals": {
-    "lines": 78,
+    "lines": 82,
     "recorded": 68,
     "simulated": 0,
     "stale": 3,
@@ -14,14 +14,14 @@
       "key": "dad/dad",
       "recorded": 12,
       "simulated": 0,
-      "total": 15,
+      "total": 17,
       "byDesign": null
     },
     {
       "key": "morgana/morgana",
       "recorded": 13,
       "simulated": 0,
-      "total": 15,
+      "total": 16,
       "byDesign": null
     },
     {
@@ -42,7 +42,7 @@
       "key": "sneak/sneak",
       "recorded": 16,
       "simulated": 0,
-      "total": 19,
+      "total": 20,
       "byDesign": null
     }
   ],
@@ -268,6 +268,26 @@
       "seconds": 2.369
     },
     {
+      "id": "dad_breakfast_slept",
+      "speaker": "dad",
+      "profile": "dad",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.05
+    },
+    {
+      "id": "dad_breakfast_bigday",
+      "speaker": "dad",
+      "profile": "dad",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.203
+    },
+    {
       "id": "morgana_early",
       "speaker": "morgana",
       "profile": "morgana",
@@ -288,6 +308,16 @@
       "seconds": 2.078
     },
     {
+      "id": "morgana_breakfast_outside",
+      "speaker": "morgana",
+      "profile": "morgana",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.55
+    },
+    {
       "id": "sneak_allnight",
       "speaker": "sneak",
       "profile": "sneak",
@@ -306,6 +336,16 @@
       "flags": [],
       "low": [],
       "seconds": 2.514
+    },
+    {
+      "id": "sneak_breakfast_wizard",
+      "speaker": "sneak",
+      "profile": "sneak",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.093
     },
     {
       "id": "dad_morning_hi",
