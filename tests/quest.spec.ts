@@ -46,7 +46,15 @@ async function whack(page: Page) {
       await page.waitForFunction(
         (n) => (window as unknown as { __seraphina: Hooks }).__seraphina.whacks > n,
         before,
-        { timeout: 2_500 },
+        // Six seconds rather than two and a half, and it costs nothing: this
+        // returns the instant the count moves, so the number is only ever how
+        // long a *swallowed* press is allowed to look like a landed one. Two and
+        // a half was a stopwatch reading of a half-second swing, and on a machine
+        // busy enough to halve the frame rate a real blow took longer than that —
+        // so all six attempts "failed" while every one of them was working, and
+        // the faerie quest failed twice in the 2026-08-15 suite run while passing
+        // three times out of three on the same code with the machine quiet.
+        { timeout: 6_000 },
       );
       return;
     } catch {

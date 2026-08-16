@@ -278,7 +278,20 @@ The first real contact. Five whole-profile batches, 76 lines, 155 s of audio.
 - **Headless Chromium draws this game in software at roughly fifteen frames a
   second.** The suite is latency-bound, not throughput-bound: `workers: 1` is
   measured, not cautious — two workers dropped a walking test, four turned
-  ten-second tests into five-minute timeouts.
+  ten-second tests into five-minute timeouts. Re-measured 2026-08-15 on twelve
+  cores, with the same answer: two workers cost 2.3–2.4× *per test* and failed
+  two of the first seven. Frame rate is the shared resource, and the assertions
+  that break say so — "she covered ground with the axe over her head" is
+  displacement during a swing, which is frames. **Do not re-litigate this
+  without a profile showing the tests are waiting on something other than the
+  page.**
+- **A hopping target cannot be walked up to.** `travel` plans a route and gives
+  up after four re-plans, so anything that moves — a loose bunny — needs
+  `standByOneOf`, which teleports and reads back which of the candidates a press
+  would actually fire. And the interactable list is a *snapshot*, rebuilt on
+  state changes rather than per frame, so a bunny's recorded position is where it
+  was, not where it is; both the game's dot and the test read the same snapshot,
+  which is why aiming at it is right and aiming at `hooks.bunnies` would not be.
 - **A phase ends with its next instruction spoken a beat later**, so
   `waitForQuiet` alone can pass in the gap *before* it starts and whatever the
   test does next gets talked over a second afterwards. Barks are dropped rather

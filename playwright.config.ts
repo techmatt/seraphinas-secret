@@ -13,6 +13,15 @@ export default defineConfig({
   // clock and a walking test dropped. Four: individual tests went from ten
   // seconds to five minutes and most of them timed out. The suite is
   // latency-bound, not throughput-bound, and there is nothing here to spread.
+  //
+  // Measured again on 2026-08-15, on twelve cores, because it is the first thing
+  // anybody suggests: two workers made every test between 2.3 and 2.4 times
+  // slower — the landmark tour 27.6 s to 1.1 min, the faerie quest 36.4 s to
+  // 1.4 min — and two of the first seven failed outright. The failure names the
+  // mechanism: *she covered ground with the axe over her head*, which is a
+  // displacement assertion, and displacement per swing is frame rate. Halving
+  // the frame rate to run two of these at once does not trade coverage for
+  // speed, it loses both.
   fullyParallel: false,
   workers: 1,
   // A failure is worth a trace; twenty-six passes are not. `retain-on-failure`

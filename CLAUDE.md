@@ -201,16 +201,18 @@ inside it, rather than one boot per question — and anything the test is not
 actually about is teleported to rather than walked to. When adding a claim, look
 for the test that already boots where it belongs before writing a new one.
 
-`npm run test:slow` is the five tests tagged `@slow`, about a minute:
+`npm run test:slow` is the four tests tagged `@slow`, about a minute:
 
 - `landmarks.spec` — all three tours: the exterior, the cave and the house.
-  Twenty-one framings, six assertions. They exist to regenerate
-  `tests/screenshots/`, not to catch bugs.
-- `hitboxes.spec` — *the wood, with its hitboxes showing*. Seven framings, same
-  reason. The overlay's own behaviour is tested in `world.spec`.
+  Twenty-eight framings, seven assertions. They exist to regenerate
+  `tests/screenshots/`, not to catch bugs. The exterior tour carries the seven
+  hitbox framings too — they were `hitboxes.spec` until 2026-08-15, and every one
+  of them was a place this tour already stops at.
 - `world.spec` — *the Mystic Woods can be reached on foot*. The one tagged for
-  itself rather than for its pictures: it walks the whole exterior at her real
-  speed, which cannot be shortened without giving up the claim.
+  itself rather than for its pictures: it walks the width of the exterior at her
+  real speed, which cannot be shortened without giving up the claim. It walks to
+  `woods_gap` rather than into the trees — the last four tiles were where it
+  wedged on a trunk and failed, and the gap is the further walk of the two.
 
 So the fast suite does **not** prove the world is connected on foot, and does
 not refresh the screenshots. Run `npm run test:all` before reporting anything,

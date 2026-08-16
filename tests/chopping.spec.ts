@@ -38,7 +38,12 @@ async function whack(page: Page) {
       await page.waitForFunction(
         (n) => (window as unknown as { __seraphina: Hooks }).__seraphina.whacks > n,
         before,
-        { timeout: 2_500 },
+        // Six seconds, and it costs nothing — this returns the instant the count
+        // moves, so the number is only how long a swallowed press may look like a
+        // landed one. See `whack` in quest.spec: two and a half was a stopwatch
+        // reading of a half-second swing, and a busy machine takes longer than
+        // that to land a real blow.
+        { timeout: 6_000 },
       );
       return;
     } catch {
