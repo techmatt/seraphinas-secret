@@ -23,9 +23,10 @@
       "note": "The faerie boy. Lower than the girls. edge-tts stands in at +4%, -35Hz."
     },
     "storybook": {
-      "voice": "Vinita",
-      "settings": { "speed": "TBD — slower than the `seraphina` profile", "pitch": "TBD", "style": "TBD" },
-      "note": "The book pages, read to somebody rather than said to them. Same person as `seraphina`; the slow delivery lives in Firefly's UI settings, not in our data — which is exactly why this is a separate profile and not a `rate` on a line. The 2026-08-15 recording did NOT get one: with `settings.speed` undictated the batch went down at Firefly's default and came out at 4.17 words a second, faster than the `seraphina` profile's own 3.79 — so these four clips are the book read at conversation pace and want a re-record once a speed is chosen. edge-tts stood in before that with -22% on the four book_pip_moon_* lines."
+      "provider": "edge-tts",
+      "voice": "en-US-AnaNeural",
+      "settings": { "rate": "-22%" },
+      "note": "THE ONE PROFILE THAT IS NOT RECORDED, and that is the decision rather than a gap (Matt, 2026-08-16). The book pages are read to somebody rather than said to them, and the whole of that is pace — but Firefly has no speed control, so the pace cannot be recorded at all. The 2026-08-15 batch proved it: at Firefly's default it came back at 4.17 words a second, faster than the `seraphina` profile's own 3.79, which is the book read as conversation. Those four clips were deleted on 2026-08-16 and this profile permanently ships edge-tts at -22%, the pace the game has always actually played. `provider` here is what every coverage count reads: storybook is out of the denominators, `voice:tasks` never lists it, and the debug view badges its lines as ordinary edge-tts. The -22% itself lives on the four `book_pip_moon_*` lines in lines.json, because that is the file the build reads; `settings` is a copy of it, for a reader."
     }
   },
   "speakers": {

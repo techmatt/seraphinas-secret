@@ -203,7 +203,10 @@ The first real contact. Five whole-profile batches, 76 lines, 155 s of audio.
   the slow version of**, because no speed setting was dictated and the batch was
   recorded at Firefly's default like every other one. Compared with the shipped
   edge-tts book lines it is roughly twice the speed. A storybook pace has to be
-  set in Firefly's UI at record time; nothing downstream slows a clip.
+  set in Firefly's UI at record time; nothing downstream slows a clip. **There is
+  no such setting** — which is why, on 2026-08-16, those four clips were deleted
+  and `storybook` became a permanently edge-tts profile at -22%. Firefly cannot
+  read the book, and the pipeline now says so rather than asking again.
 - **A pause inside a word is quiet, but it is not silent** (fixed 2026-08-15).
   Two of the 71 boundaries landed *inside* an utterance, in the closure of its
   last word rather than in the silence a third of a second later —

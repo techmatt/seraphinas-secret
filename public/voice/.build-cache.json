@@ -2548,7 +2548,7 @@
     }
   },
   "book_pip_moon_1": {
-    "hash": "fbb6c7f9d569c21b",
+    "hash": "eb25184f65a90f2a",
     "entry": {
       "id": "book_pip_moon_1",
       "speaker": "seraphina",
@@ -2557,50 +2557,50 @@
       "words": [
         {
           "word": "Pip",
-          "start": 0.04,
-          "end": 0.2952
+          "start": 0.114,
+          "end": 0.483
         },
         {
           "word": "the",
-          "start": 0.2952,
-          "end": 0.4355
+          "start": 0.499,
+          "end": 0.691
         },
         {
           "word": "dog",
-          "start": 0.4355,
-          "end": 0.676
+          "start": 0.707,
+          "end": 1.172
         },
         {
           "word": "zoomed",
-          "start": 0.6812,
-          "end": 1.0367
+          "start": 1.188,
+          "end": 1.701
         },
         {
           "word": "up",
-          "start": 1.0367,
-          "end": 1.1569
+          "start": 1.717,
+          "end": 1.957
         },
         {
           "word": "to",
-          "start": 1.1569,
-          "end": 1.2772
+          "start": 1.973,
+          "end": 2.117
         },
         {
           "word": "the",
-          "start": 1.2772,
-          "end": 1.3974
+          "start": 2.133,
+          "end": 2.262
         },
         {
           "word": "moon!",
-          "start": 1.3974,
-          "end": 1.698
+          "start": 2.278,
+          "end": 2.822
         }
       ],
-      "duration": 1.698
+      "duration": 2.822
     }
   },
   "book_pip_moon_2": {
-    "hash": "441fd33ccfc9c957",
+    "hash": "1822d2e3aa12fbb7",
     "entry": {
       "id": "book_pip_moon_2",
       "speaker": "seraphina",
@@ -2609,50 +2609,50 @@
       "words": [
         {
           "word": "On",
-          "start": 0.04,
-          "end": 0.1446
+          "start": 0.114,
+          "end": 0.338
         },
         {
           "word": "the",
-          "start": 0.1446,
-          "end": 0.2648
+          "start": 0.355,
+          "end": 0.451
         },
         {
           "word": "moon",
-          "start": 0.2648,
-          "end": 0.5053
+          "start": 0.467,
+          "end": 0.899
         },
         {
           "word": "Pip",
-          "start": 0.5053,
-          "end": 0.7658
+          "start": 0.915,
+          "end": 1.3
         },
         {
           "word": "met",
-          "start": 0.7658,
-          "end": 0.9261
+          "start": 1.316,
+          "end": 1.621
         },
         {
           "word": "a",
-          "start": 0.9261,
-          "end": 1.0062
+          "start": 1.637,
+          "end": 1.749
         },
         {
           "word": "baby",
-          "start": 1.0062,
-          "end": 1.2868
+          "start": 1.765,
+          "end": 2.262
         },
         {
           "word": "dragon!",
-          "start": 1.2868,
-          "end": 1.7477
+          "start": 2.278,
+          "end": 3.095
         }
       ],
-      "duration": 1.7477
+      "duration": 3.095
     }
   },
   "book_pip_moon_3": {
-    "hash": "62ae4628b047c46b",
+    "hash": "a59649de80bf4875",
     "entry": {
       "id": "book_pip_moon_3",
       "speaker": "seraphina",
@@ -2661,45 +2661,45 @@
       "words": [
         {
           "word": "The",
-          "start": 0.04,
-          "end": 0.0938
+          "start": 0.114,
+          "end": 0.322
         },
         {
           "word": "dragon",
-          "start": 0.0938,
-          "end": 0.4344
+          "start": 0.338,
+          "end": 1.044
         },
         {
           "word": "sneezed",
-          "start": 0.4344,
-          "end": 0.8152
+          "start": 1.06,
+          "end": 1.717
         },
         {
           "word": "sparkles",
-          "start": 0.8152,
-          "end": 1.256
+          "start": 1.733,
+          "end": 2.694
         },
         {
           "word": "all",
-          "start": 1.2813,
-          "end": 1.5566
+          "start": 2.71,
+          "end": 3.079
         },
         {
           "word": "over",
-          "start": 1.5566,
-          "end": 1.7971
+          "start": 3.095,
+          "end": 3.447
         },
         {
           "word": "Pip!",
-          "start": 1.7971,
-          "end": 2.04
+          "start": 3.463,
+          "end": 3.928
         }
       ],
-      "duration": 2.04
+      "duration": 3.928
     }
   },
   "book_pip_moon_4": {
-    "hash": "2f8b1a7865cb2b7b",
+    "hash": "2f81c2fee1e33004",
     "entry": {
       "id": "book_pip_moon_4",
       "speaker": "seraphina",
@@ -2708,46 +2708,46 @@
       "words": [
         {
           "word": "Now",
-          "start": 0.0425,
-          "end": 0.1561
+          "start": 0.114,
+          "end": 0.515
         },
         {
           "word": "Pip",
-          "start": 0.1613,
-          "end": 0.4366
+          "start": 0.531,
+          "end": 0.979
         },
         {
           "word": "and",
-          "start": 0.4366,
-          "end": 0.5368
+          "start": 0.996,
+          "end": 1.156
         },
         {
           "word": "the",
-          "start": 0.5368,
-          "end": 0.637
+          "start": 1.172,
+          "end": 1.316
         },
         {
           "word": "dragon",
-          "start": 0.637,
-          "end": 0.9577
+          "start": 1.332,
+          "end": 2.037
         },
         {
           "word": "are",
-          "start": 0.9629,
-          "end": 1.1981
+          "start": 2.053,
+          "end": 2.278
         },
         {
           "word": "best",
-          "start": 1.1981,
-          "end": 1.4586
+          "start": 2.294,
+          "end": 2.774
         },
         {
           "word": "friends!",
-          "start": 1.4586,
-          "end": 1.9396
+          "start": 2.79,
+          "end": 3.576
         }
       ],
-      "duration": 1.9396
+      "duration": 3.576
     }
   },
   "seraphina_recap_story": {

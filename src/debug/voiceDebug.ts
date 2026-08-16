@@ -53,9 +53,20 @@ export interface VoiceDebugFile {
   version: number;
   fallback: string;
   reviewScore: number;
-  /** `recorded` is real recordings only; `simulated` is counted apart. */
-  totals: { lines: number; recorded: number; simulated: number; stale: number };
-  groups: { key: string; recorded: number; simulated: number; total: number }[];
+  /**
+   * `lines` is the recordable count — a profile that ships in edge-tts on
+   * purpose is out of it, and counted in `byDesign` instead. `recorded` is real
+   * recordings only; `simulated` is counted apart.
+   */
+  totals: { lines: number; recorded: number; simulated: number; stale: number; byDesign: number };
+  groups: {
+    key: string;
+    recorded: number;
+    simulated: number;
+    total: number;
+    /** The provider this group ships in on purpose, if it is not recorded. */
+    byDesign: string | null;
+  }[];
   batches: { name: string; ingested: string; lines: number }[];
   lines: VoiceDebugLine[];
 }

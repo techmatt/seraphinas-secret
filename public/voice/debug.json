@@ -1,43 +1,49 @@
 {
-  "version": 2,
+  "version": 3,
   "fallback": "edge-tts",
   "reviewScore": 0.4,
   "totals": {
-    "lines": 76,
-    "recorded": 75,
+    "lines": 72,
+    "recorded": 71,
     "simulated": 0,
-    "stale": 1
+    "stale": 1,
+    "byDesign": 4
   },
   "groups": [
     {
       "key": "dad/dad",
       "recorded": 12,
       "simulated": 0,
-      "total": 12
+      "total": 12,
+      "byDesign": null
     },
     {
       "key": "morgana/morgana",
       "recorded": 13,
       "simulated": 0,
-      "total": 13
+      "total": 13,
+      "byDesign": null
     },
     {
       "key": "seraphina/seraphina",
       "recorded": 30,
       "simulated": 0,
-      "total": 30
+      "total": 30,
+      "byDesign": null
     },
     {
       "key": "seraphina/storybook",
-      "recorded": 4,
+      "recorded": 0,
       "simulated": 0,
-      "total": 4
+      "total": 4,
+      "byDesign": "edge-tts"
     },
     {
       "key": "sneak/sneak",
       "recorded": 16,
       "simulated": 0,
-      "total": 17
+      "total": 17,
+      "byDesign": null
     }
   ],
   "batches": [
@@ -60,11 +66,6 @@
       "name": "sneak",
       "ingested": "2026-08-15",
       "lines": 17
-    },
-    {
-      "name": "storybook",
-      "ingested": "2026-08-15",
-      "lines": 4
     }
   ],
   "lines": [
@@ -770,41 +771,41 @@
       "id": "book_pip_moon_1",
       "speaker": "seraphina",
       "profile": "storybook",
-      "provider": "firefly",
-      "batch": "storybook",
+      "provider": "edge-tts",
+      "batch": null,
       "flags": [],
       "low": [],
-      "seconds": 1.698
+      "seconds": 2.822
     },
     {
       "id": "book_pip_moon_2",
       "speaker": "seraphina",
       "profile": "storybook",
-      "provider": "firefly",
-      "batch": "storybook",
+      "provider": "edge-tts",
+      "batch": null,
       "flags": [],
       "low": [],
-      "seconds": 1.7477
+      "seconds": 3.095
     },
     {
       "id": "book_pip_moon_3",
       "speaker": "seraphina",
       "profile": "storybook",
-      "provider": "firefly",
-      "batch": "storybook",
+      "provider": "edge-tts",
+      "batch": null,
       "flags": [],
       "low": [],
-      "seconds": 2.04
+      "seconds": 3.928
     },
     {
       "id": "book_pip_moon_4",
       "speaker": "seraphina",
       "profile": "storybook",
-      "provider": "firefly",
-      "batch": "storybook",
+      "provider": "edge-tts",
+      "batch": null,
       "flags": [],
       "low": [],
-      "seconds": 1.9396
+      "seconds": 3.576
     },
     {
       "id": "seraphina_recap_story",

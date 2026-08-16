@@ -23,6 +23,7 @@ import { isSpeakable } from './align.js';
 import {
   PLACEHOLDER_VOICE,
   REVIEW_SCORE,
+  byDesignProvider,
   clipStateFor,
   isSimulated,
   profileFor,
@@ -31,7 +32,7 @@ import {
 } from './firefly.js';
 import type { LineSpec, ManifestLine } from './types.js';
 
-export const DEBUG_SIDECAR_VERSION = 2;
+export const DEBUG_SIDECAR_VERSION = 3;
 
 /** What is wrong with a line, in the words `voice:status` already uses. */
 export type VoiceDebugFlag =
@@ -83,10 +84,21 @@ export interface VoiceDebugFile {
   fallback: string;
   /** The score at or under which a word is worth an ear. See `REVIEW_SCORE`. */
   reviewScore: number;
-  /** `recorded` is real recordings only — a simulated clip is counted apart. */
-  totals: { lines: number; recorded: number; simulated: number; stale: number };
+  /**
+   * `lines` is the *recordable* count: by-design lines are out of it, exactly as
+   * they are out of `voice:status`'s denominator. `recorded` is real recordings
+   * only — a simulated clip is counted apart, and so is `byDesign`.
+   */
+  totals: { lines: number; recorded: number; simulated: number; stale: number; byDesign: number };
   /** Coverage by speaker/profile, exactly as `voice:status` groups it. */
-  groups: { key: string; recorded: number; simulated: number; total: number }[];
+  groups: {
+    key: string;
+    recorded: number;
+    simulated: number;
+    total: number;
+    /** The provider this group ships in on purpose, if it is not recorded at all. */
+    byDesign: string | null;
+  }[];
   batches: VoiceDebugBatch[];
   lines: VoiceDebugLine[];
 }
@@ -110,11 +122,17 @@ export function buildDebugSidecar(
   let recorded = 0;
   let simulated = 0;
   let stale = 0;
+  let byDesign = 0;
 
   for (const line of lines) {
     const profile = profileFor(line, profiles);
     const state = clipStateFor(line, clips);
     const entry = shown.get(line.id);
+
+    // A by-design line is not missing — it is edge-tts because that is what was
+    // decided, so it carries no flag, sits out of every count, and shows in the
+    // view as the ordinary synthesised line it is.
+    if (byDesignProvider(profile, profiles)) byDesign++;
 
     const group = groups.get(`${line.speaker}/${profile}`) ?? { recorded: 0, simulated: 0, total: 0 };
     group.total++;
@@ -177,9 +195,13 @@ export function buildDebugSidecar(
     version: DEBUG_SIDECAR_VERSION,
     fallback,
     reviewScore: REVIEW_SCORE,
-    totals: { lines: lines.length, recorded, simulated, stale },
+    totals: { lines: lines.length - byDesign, recorded, simulated, stale, byDesign },
     groups: [...groups]
-      .map(([key, counts]) => ({ key, ...counts }))
+      .map(([key, counts]) => ({
+        key,
+        ...counts,
+        byDesign: byDesignProvider(key.split('/')[1]!, profiles),
+      }))
       .sort((a, b) => (a.key < b.key ? -1 : 1)),
     batches: Object.entries(clips.batches)
       .map(([name, batch]) => ({

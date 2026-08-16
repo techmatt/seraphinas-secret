@@ -355,6 +355,7 @@ export class SoundDebugScene extends Phaser.Scene {
             // rather than as the absence of a problem.
             (file.totals.simulated ? `simulated ${file.totals.simulated}   ` : '') +
             `stale ${file.totals.stale}   ` +
+            (file.totals.byDesign ? `${file.totals.byDesign} by design   ` : '') +
             `unrecorded lines fall back to ${file.fallback}   ` +
             `low confidence at or under ${file.reviewScore.toFixed(2)}`
         : '',
@@ -362,7 +363,13 @@ export class SoundDebugScene extends Phaser.Scene {
     this.groups.setText(
       file
         ? file.groups
-            .map((g) => `${g.key} ${g.recorded}/${g.total}${g.simulated ? ` +${g.simulated}sim` : ''}`)
+            .map((g) =>
+              // A by-design group has no recordings to count and never will —
+              // saying `0/4` there reads as four lines nobody has got to yet.
+              g.byDesign
+                ? `${g.key} ${g.total} ${g.byDesign} by design`
+                : `${g.key} ${g.recorded}/${g.total}${g.simulated ? ` +${g.simulated}sim` : ''}`,
+            )
             .join('    ')
         : '',
     );

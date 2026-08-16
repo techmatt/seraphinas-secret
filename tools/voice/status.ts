@@ -8,7 +8,10 @@
  *    unit of work. **Only a real recording counts.** A `voice:simulate` clip is
  *    edge-tts wearing a clip's clothes; it plays, and it is listed separately as
  *    work still to do, because pretending otherwise is what made this file wrong
- *    for a day on 2026-08-15.
+ *    for a day on 2026-08-15. A profile that ships in another provider **by
+ *    design** — `storybook`, which Firefly cannot read slowly enough — is out
+ *    of the denominator entirely and listed on its own row, because it is a
+ *    decision and not a gap.
  * 2. **Stale.** Which lines were edited after they were recorded. These are the
  *    urgent ones: the recording exists, sounds fine, and says the wrong thing,
  *    so the build has quietly fallen back and the voice has changed mid-scene.
@@ -28,8 +31,10 @@ import {
   CLIP_DIR,
   PLACEHOLDER_VOICE,
   REVIEW_SCORE,
+  byDesignProvider,
   clipStateFor,
   forgetMissingAudio,
+  isByDesign,
   isSimulated,
   profileFor,
   readClipIndex,
@@ -43,10 +48,17 @@ import type { LineSpec } from './types.js';
 async function main(): Promise<void> {
   const verbose = process.argv.slice(2).includes('--verbose');
 
-  const lines = await readLines();
+  const authored = await readLines();
   const profiles = await readProfiles();
   const index = await readClipIndex();
   const gone = await forgetMissingAudio(index);
+
+  // A profile that ships in another provider on purpose is not coverage, and
+  // counting it as a gap is how a command that answers "am I ready" ends up
+  // permanently answering no. `storybook` is the one: Firefly has no speed
+  // control, so the book's slow read is edge-tts by design (Matt, 2026-08-16).
+  const byDesign = authored.filter((line) => isByDesign(profileFor(line, profiles), profiles));
+  const lines = authored.filter((line) => !isByDesign(profileFor(line, profiles), profiles));
 
   const missing: LineSpec[] = [];
   const stale: { line: LineSpec; clip: ClipRecord }[] = [];
@@ -69,6 +81,7 @@ async function main(): Promise<void> {
   console.log(
     `voice coverage — ${fresh.length} of ${total} lines recorded (${percent}%)` +
       (simulated.length ? `, ${simulated.length} simulated` : '') +
+      (byDesign.length ? `; ${byDesign.length} of ${authored.length} not recorded by design` : '') +
       '\n',
   );
 
@@ -106,6 +119,19 @@ async function main(): Promise<void> {
     }
   }
 
+  // Listed, because four lines quietly absent from a coverage table is a worse
+  // surprise than four lines that say why they are not in it. Counted nowhere.
+  const design = new Map<string, LineSpec[]>();
+  for (const line of byDesign) {
+    const key = `${line.speaker}/${profileFor(line, profiles)}`;
+    design.set(key, [...(design.get(key) ?? []), line]);
+  }
+  for (const [key, group] of [...design].sort()) {
+    const profile = profileFor(group[0]!, profiles);
+    console.log(`${key.padEnd(24)} ${`${group.length} lines`.padStart(8)}  ${byDesignProvider(profile, profiles)} by design`);
+    if (verbose) for (const line of group) console.log(`    ${line.id}`);
+  }
+
   if (simulated.length) {
     console.log(
       `\nSIMULATED — ${simulated.length} clip${simulated.length === 1 ? '' : 's'} is edge-tts standing in ` +
@@ -131,7 +157,7 @@ async function main(): Promise<void> {
       console.log(`    was: ${clip.spoken}`);
       console.log(`    now: ${spokenFor(line)}`);
     }
-    console.log(`  npm run voice:batch -- --stale`);
+    console.log(`  npm run voice:tasks`);
   }
 
   // The three checks below are about the audio the game will actually play, so
@@ -192,14 +218,16 @@ async function main(): Promise<void> {
 
   const toRecord = missing.length + simulated.length;
   if (!stale.length && !toRecord) {
-    console.log('\nEverything is recorded and current. Nothing falls back.');
+    console.log(
+      '\nEverything that gets recorded is recorded and current.' +
+        (byDesign.length ? ` Only the ${byDesign.length} by-design lines fall back.` : ' Nothing falls back.'),
+    );
   } else if (!verbose && toRecord) {
     console.log(
       `\n${toRecord} lines still need Matt at the Firefly page — --verbose lists them` +
         (simulated.length ? ` (${missing.length} on the fallback voice, ${simulated.length} simulated).` : '.'),
     );
-    console.log('  npm run voice:batch                     cuts batch files for every one of them');
-    console.log('  npm run voice:batch -- --per-profile    one file per profile, the whole script');
+    console.log('  npm run voice:tasks     fills matt-voice-tasks/ with everything owed');
   }
 }
 
