@@ -19,8 +19,9 @@ What happens to a line, in order:
    own 24 kHz, so both come off the same mono mixdown and neither cares.
 2. **Align and cut.** The line boundaries are nowhere in the audio — they come
    out of the same forced alignment that produces the word timings, and the cut
-   goes at the quietest point between two lines rather than at either word edge.
-   That is `cutter.find_cut`, shared with the spike so there is one implementation.
+   goes in the longest true silence near the join rather than at either word
+   edge. The window and the chooser are `cutter.boundary_window` and
+   `cutter.longest_pause`, shared with the spike so there is one implementation.
 3. **Trim.** Edge silence goes, minus a small pad so no onset is clipped. Word
    spans are rebased by however much came off the front.
 4. **Normalise.** One loudness target for every clip in the game, so a Firefly
@@ -53,7 +54,9 @@ from cutter import (
     USABLE_GAP_SECONDS,
     _fade,
     _frames,
-    longest_quiet_run,
+    boundary_window,
+    longest_pause,
+    silence_floors,
 )
 
 #: Clips are written at edge-tts's rate so the two providers sit together.
@@ -115,33 +118,40 @@ def _trim(pcm: np.ndarray, rate: int, floor: float, speech: tuple[float, float],
     return int(start * rate), int(end * rate)
 
 
-def _boundary(rms: np.ndarray, floor: float, line: dict, before: list[WordSpan], after: list[WordSpan]) -> dict:
+def _boundary(
+    rms: np.ndarray, quiet: float, deep: float, line: dict, before: list[WordSpan], after: list[WordSpan]
+) -> dict:
     """
     Where one line stops and the next starts, and what the silence says.
 
-    The obvious window — from the last word's end to the next word's start — is
-    wrong often enough to matter, and it fails in the worst way: a word with no
-    crisp onset (a vowel or a nasal after a pause, exactly the case the spike
-    measured) gets its span stretched back over the whole pause, so the window
-    collapses to nothing and the cut lands hard against the previous word.
+    The window and the chooser both live in `cutter.py`, because the spike cuts
+    the same way: the neighbourhood of the join rather than the aligner's own
+    gap, and the longest run in it that reaches true silence rather than the
+    longest quiet one. Between them they answer the two ways this goes wrong —
+    a first word with no crisp onset swallowing the pause in front of it, and a
+    pause inside a word being mistaken for the pause between two.
 
-    So the window is the whole *neighbourhood* of the join — from the start of
-    the last word before it to the end of the first word after — and what is
-    looked for in it is the longest run of silence. Silence is never inside
-    speech, so a run of it a fifth of a second long is the pause and nothing
-    else, whatever the aligner believes about where words begin.
-
-    The same run is then used to correct the two spans it contradicts: a word
-    cannot still be sounding during silence, and cannot have started before it
-    ended. That is an acoustic fact rather than a guess, and it is what keeps a
-    highlight off a word that is not being said yet.
+    The chosen run is then used to correct the two spans either side of it, both
+    of which the aligner is at its worst on. A line's last word sounds right up
+    to the silence and not past it; its first word starts when the silence ends
+    and runs to whatever the aligner did find next. Both are acoustic facts
+    rather than guesses — that stretch of audio is the word, there is nothing
+    else it could be — and between them they keep a highlight off a word that is
+    not being said yet, and keep one on a word that is still being said.
     """
-    quiet_start, quiet_end = longest_quiet_run(rms, floor, before[-1].start, after[0].end)
+    quiet_start, quiet_end = longest_pause(rms, quiet, deep, *boundary_window(before, after))
     usable = quiet_end - quiet_start >= USABLE_GAP_SECONDS
 
     if usable:
-        before[-1].end = round(max(before[-1].start, min(before[-1].end, quiet_start)), 4)
-        after[0].start = round(min(after[0].end, max(after[0].start, quiet_end)), 4)
+        before[-1].end = round(max(before[-1].start, quiet_start), 4)
+        after[0].start = round(quiet_end, 4)
+        # Where the aligner put that word somewhere else entirely, its end came
+        # with it, and the room in front of the next word is all the word can
+        # be. Spans are contiguous when nothing has gone wrong, so this is a
+        # no-op then. A one-word line has no next word and keeps whatever it
+        # had, which `voice.spec` fails on rather than hides.
+        room = after[1].start if len(after) > 1 else after[0].end
+        after[0].end = round(max(after[0].start, after[0].end, room), 4)
         at = (quiet_start + quiet_end) / 2
     else:
         # Nothing to cut in. The quietest frame between the two words is the
@@ -201,12 +211,14 @@ def ingest_batch(
         cursor += len(group)
 
     rms = _frames(pcm, clip_rate)
-    floor = float(rms.max()) * SILENCE
+    floor, deep = silence_floors(rms)
     duration = len(pcm) / clip_rate
 
     # Boundaries first, so a clip's start is the previous clip's end exactly and
     # not one sample of the recording is dropped between two lines.
-    boundaries = [_boundary(rms, floor, lines[i], grouped[i], grouped[i + 1]) for i in range(len(grouped) - 1)]
+    boundaries = [
+        _boundary(rms, floor, deep, lines[i], grouped[i], grouped[i + 1]) for i in range(len(grouped) - 1)
+    ]
 
     edges = [0.0] + [b["cutSeconds"] for b in boundaries] + [duration]
     written = []

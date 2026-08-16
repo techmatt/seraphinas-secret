@@ -194,7 +194,9 @@ The first real contact. Five whole-profile batches, 76 lines, 155 s of audio.
   "Shhh," and the Erin voice said nothing at all there — not a quiet hiss, pure
   digital silence where the word should be. Only a re-record fixes that, so
   check a leading interjection by eye in the ingest table: a word with a
-  zero-width span and a 0.00 score at the head of a line is the tell.
+  zero-width span and a 0.00 score at the head of a line is the tell. Matt's
+  ruling was to drop the word rather than chase it, and to keep interjections
+  and sound-effect tokens out of the script entirely for now — see CLAUDE.md.
 - **Firefly is fast — and its profiles are not paced apart.** 3.7-4.8 words a
   second: sneak 3.66, seraphina 3.79, morgana 4.05, dad 4.78. `storybook` came
   out at **4.17 w/s, faster than the `seraphina` profile it is supposed to be
@@ -202,18 +204,29 @@ The first real contact. Five whole-profile batches, 76 lines, 155 s of audio.
   recorded at Firefly's default like every other one. Compared with the shipped
   edge-tts book lines it is roughly twice the speed. A storybook pace has to be
   set in Firefly's UI at record time; nothing downstream slows a clip.
-- **The cutter can mistake a fricative for the gap.** Two of the 71 boundaries
-  landed *inside* an utterance, at the quiet /f/ or /pl/ of its last word rather
-  than in the silence a third of a second later — `seraphina_campfire` lost
-  "fire!" to `seraphina_toadstool` and `morgana_play` lost "play?" to
-  `morgana_pebble`. Both reported `usableGap: true`, because the fricative is
-  genuinely quiet in RMS. The signature in the data is a clip whose first word
-  scores 0.00 and is followed by a hole of 0.4 s or more; the previous clip's
-  last word has a near-zero-width span. Neither needs a re-record — the audio is
-  all there in the batch WAV — but it does need a cutter that looks at the
-  longest silence rather than the quietest instant. `voice.spec`'s every-word-has
-  -a-duration assertion catches this, but only when the span is exactly zero: it
-  failed on `morgana_play` and let `seraphina_campfire`'s 0.02 s "fire!" through.
+- **A pause inside a word is quiet, but it is not silent** (fixed 2026-08-15).
+  Two of the 71 boundaries landed *inside* an utterance, in the closure of its
+  last word rather than in the silence a third of a second later —
+  `seraphina_campfire` lost "fire!" to `seraphina_toadstool` and `morgana_play`
+  lost "play?" to `morgana_pebble`. Both reported `usableGap: true`, and both
+  really were the longest run under the 5%-of-peak floor *inside the window the
+  cutter was looking in*, so neither length nor quietness could tell them apart
+  from a real gap. Two things did. **Depth**: measured across all five batches,
+  a pause inside a word bottoms out at 0.22-0.47% of peak and a gap between two
+  lines reaches 0.03% and below, with nothing in between — so a candidate now
+  has to touch true silence, not merely go quiet. **Window**: in both cases the
+  real gap started *after* the next line's first word was supposed to have
+  ended, because that word is the one the aligner misplaces, so the search runs
+  on to the end of the second word too. Re-cutting both batches with that moved
+  exactly those two boundaries and left the other 41 identical to the
+  millisecond.
+- **The signature of a mis-cut, if it happens again**: a clip whose first word
+  scores 0.00 and is followed by a hole of 0.4 s or more, with a near-zero-width
+  span on the previous clip's last word. It never needs a re-record — the audio
+  is all there in the batch WAV — only a re-ingest. `voice.spec` now fails a
+  word span shorter than 12 ms per letter (60 ms cap), which catches the 0.02 s
+  "fire!" that its old exactly-zero test let through; the tightest legitimate
+  word in the script clears that by 1.5x.
 - **Alignment is much cheaper on real speech than the simulated estimate.**
   0.075 s per second of audio: the 51 s seraphina batch aligned in 4.6 s.
 - **Word timings land on the audio.** 448 words, mean lag 0.011 s, median

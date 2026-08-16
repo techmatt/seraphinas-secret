@@ -71,10 +71,30 @@ acoustic edge for the model to find, and its span gets stretched back over the
 whole silence — so "where the last word ended" and "where the next word starts"
 can be the same instant with a second of silence between them.
 
-That breaks any cut placed *between* those two numbers, which is what
-`cutter.find_cut`'s caller in the spike does. `ingest.py` searches the whole
-neighbourhood of the join instead — from the start of the last word before it
-to the end of the first word after — for the longest run of silence, because
-silence is never inside speech. It then uses that run to correct the two spans
-it contradicts: a word cannot still be sounding during silence, and cannot have
-started before the silence ended.
+That breaks any cut placed *between* those two numbers. So nothing places one
+there: `cutter.boundary_window` searches the whole neighbourhood of the join
+instead — from the start of the last word before it to the end of the *second*
+word after, the first word being the one the aligner is worst at — and
+`cutter.longest_pause` looks in it for the longest run of silence. Both are
+shared by the spike and the production ingest.
+
+## The third thing that will bite
+
+**A pause inside a word looks exactly like a pause between two lines, if all
+you measure is how quiet it got.** A stop closure or an unvoiced fricative
+drops under 5% of the peak for a tenth of a second, which is longer than a
+short gap and quieter than the aligner is accurate. Two of Firefly's first 71
+cuts landed in one and cut a word in half.
+
+What separates them is depth, not length. Speech never stops making sound, so a
+pause inside a word bottoms out around 0.3% of peak while a gap between two
+lines reaches 0.03% and below — a hundredfold, cleanly split. `longest_pause`
+therefore measures candidates at the quiet floor, which is generous about where
+a pause begins, and keeps only the ones that touch the *silent* floor, which is
+`TRUE_SILENCE` of the peak or `NOISE_MARGIN` above the recording's own noise,
+whichever is higher.
+
+The chosen run then corrects the two spans either side of it: a line's last
+word sounds up to the silence and not past it, and its first word starts when
+the silence ends and runs to whatever the aligner found next. That is what
+keeps a highlight off a word that is not being said yet, and on one that is.
