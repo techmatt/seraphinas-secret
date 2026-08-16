@@ -2,7 +2,7 @@
  * The thought bubble over somebody who has something to ask her.
  *
  * The "visible across the room" grammar: she is four, she is steering a
- * thumbstick, and the way she finds out that the boy next door wants something
+ * thumbstick, and the way she finds out that her big brother wants something
  * is that he is the only person in the village with a cloud over his head. It
  * bobs, so it reads as alive from a distance, and it holds a star rather than a
  * mark or a letter, because a punctuation mark is a thing she would have to have
@@ -32,6 +32,8 @@ const STAR = 0xffd166;
 export interface QuestMarker {
   container: Phaser.GameObjects.Container;
   setVisible: (on: boolean) => void;
+  /** Put it over a different point — somebody who has wandered a step. */
+  moveTo: (x: number, y: number) => void;
   destroy: () => void;
 }
 
@@ -87,15 +89,20 @@ export function makeQuestMarker(
     true,
   );
 
+  // Two containers, and the split is what lets the cloud follow somebody who
+  // moves. The bob is a tween on the *inner* one, in its parent's space, so the
+  // outer one is free to be repositioned every frame without a tween fighting it
+  // — which is exactly what a person pottering about at breakfast needs.
+  const bobbing = scene.add.container(0, 0, [halo, cloud, star]);
   const container = scene.add
-    .container(x, top, [halo, cloud, star])
+    .container(x, top, [bobbing])
     // Above every y-sorted thing in the world, under the balloon: a hedge must
     // never eat the one thing in the village that is asking to be walked to.
     .setDepth(DEPTH.prompt);
 
   scene.tweens.add({
-    targets: container,
-    y: { from: top, to: top - BOB },
+    targets: bobbing,
+    y: { from: 0, to: -BOB },
     duration: BOB_MS,
     yoyo: true,
     repeat: -1,
@@ -105,8 +112,9 @@ export function makeQuestMarker(
   return {
     container,
     setVisible: (on: boolean) => container.setVisible(on),
+    moveTo: (toX: number, toY: number) => container.setPosition(toX, toY - lift),
     destroy: () => {
-      scene.tweens.killTweensOf(container);
+      scene.tweens.killTweensOf(bobbing);
       container.destroy();
     },
   };

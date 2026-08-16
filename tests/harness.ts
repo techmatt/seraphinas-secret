@@ -101,7 +101,9 @@ export type Hooks = {
     y: number;
     facing: 'down' | 'up' | 'left' | 'right';
     lines: string[];
+    roams: boolean;
   }[];
+  schedule: 'breakfast' | 'scattered';
   tools: { slots: (string | null)[]; held: number; holding: string | null };
   giveTool: (tool: string) => number | null;
   takeTool: (tool: string) => boolean;
@@ -300,6 +302,42 @@ export async function bootGame(page: Page, options: OpenOptions = { fast: true }
   const { canvas, errors } = await openTitle(page, options);
   await pressStart(page);
   return { canvas, errors };
+}
+
+/**
+ * Out of the house and into the street.
+ *
+ * Every day begins in her bedroom now — see `STARTING_ZONE` — and most of this
+ * suite is about the village, so almost every test opens with this. It is not
+ * only travel: her first step outdoors is what ends breakfast and scatters the
+ * three of them to the shed, the hideout and the pond, so a test that teleported
+ * into the exterior instead would be asking the village questions about a
+ * morning that had not finished yet. See `src/state/schedule.ts`.
+ *
+ * She is teleported to just inside the front door and walks the last stride
+ * through it, which is CLAUDE.md's rule: what a test is not about is teleported
+ * to. `world.spec` still walks the house end to end for real, and that is the
+ * spec whose claim that is.
+ *
+ * Returns the zone she landed in, and does nothing at all if she is already
+ * outdoors.
+ */
+export async function stepOutside(page: Page) {
+  const before = await readHooks(page);
+  if (before.room === 'outside') return 'outside';
+
+  const door = before.doorways.find((d) => d.to === 'outside');
+  if (!door) throw new Error(`no way out of ${before.room}`);
+
+  // A stride short of the opening rather than in it: a doorway does not fire
+  // until she has been clear of it for a frame, so landing inside one is landing
+  // on a door that is deaf.
+  await page.evaluate(
+    ([x, y]) => (window as unknown as { __seraphina: Hooks }).__seraphina.teleport(x!, y!),
+    [door.x, door.y - before.world.tile * 1.2],
+  );
+  await framesPass(page, 4, 200);
+  return walkThroughDoorway(page, door.id);
 }
 
 /**

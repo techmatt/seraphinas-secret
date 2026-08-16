@@ -167,9 +167,10 @@ export class Character extends Phaser.GameObjects.Container {
   ) {
     super(scene, x, y);
 
-    // A sheet may be drawn smaller than everybody else — that is the only way a
-    // little sister is little, there being one body in the pack. See
-    // CharacterSheet.scale for why the product has to stay a whole number.
+    // A sheet may be drawn smaller or larger than everybody else — there being
+    // one child body in the pack, that is the only way anybody built out of it
+    // is a different size. See CharacterSheet.scale for why the product has to
+    // stay a whole number.
     const scale = this.drawScale;
 
     for (const layer of sheet.layers) {
@@ -207,7 +208,8 @@ export class Character extends Phaser.GameObjects.Container {
   /**
    * How far above their feet the top of their head is, in screen pixels. Small
    * — a person in this pack is eighteen pack pixels tall — and it varies, since
-   * a little sister is drawn at three quarters of everybody else.
+   * a grown-up is drawn taller in the same frame and a sheet may set a scale of
+   * its own.
    */
   get headHeight(): number {
     const top =

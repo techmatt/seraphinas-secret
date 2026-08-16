@@ -4,7 +4,7 @@
  * No quest log, no parallel quests (Matt). Which is not a limitation to be
  * apologised for: the player is four, and a list of things she is halfway
  * through is a thing she would have to be able to read. There is one job on, it
- * is the one the boy next door asked for, and the yellow button says what it is.
+ * is the one her big brother asked for, and the yellow button says what it is.
  *
  * One at a *time*, though, and not one a day: finishing a job puts every other
  * job back on offer that instant, so all three of the game's quests are one

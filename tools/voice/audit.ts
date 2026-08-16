@@ -105,7 +105,13 @@ const CONTEXT: Record<string, string> = {
   seraphina_recap_stones: 'bedtime recap',
   seraphina_recap_trees: 'bedtime recap',
   seraphina_goodnight: 'bedtime recap: goodnight',
-  seraphina_morning: 'wake-up: the new day',
+  dad_morning_hi: 'wake-up: Dad at her bedside',
+  dad_morning_breakfast: 'wake-up: Dad at her bedside',
+  dad_breakfast: 'breakfast: the kitchen table',
+  morgana_early: 'breakfast: the kitchen table',
+  morgana_breakfast: 'breakfast: the kitchen table',
+  sneak_allnight: 'breakfast: the kitchen table',
+  sneak_hideout: 'breakfast: the kitchen table',
 };
 
 async function main(): Promise<void> {

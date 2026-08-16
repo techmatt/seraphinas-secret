@@ -41,6 +41,7 @@ import { quests } from '../quest/QuestEngine';
 import { bookById } from '../../content/books';
 import { dayClock } from '../state/dayClock';
 import { recapFor, snapshotDay } from '../state/recap';
+import { isAway, peopleIn, schedule, type Person } from '../state/schedule';
 import { nightPasses } from '../state/sleep';
 import { session } from '../state/session';
 import { makeButtonDot, padColor, type PadColorName } from '../ui/ButtonDot';
@@ -120,6 +121,18 @@ const INTERACT_RADIUS = 98;
 
 /** How long the first zone takes to arrive out of the title screen's flash. */
 const FADE_IN = 260;
+
+/**
+ * How long after the title's flash has cleared before her father says good
+ * morning. Long enough that the room is on screen and settled first: two things
+ * at once is one thing missed, which is the same rule the doorway's own
+ * instruction waits on.
+ */
+const WAKE_BEAT_GAP = 420;
+
+/** ...and how long it will wait for the voice manifest before giving up on it. */
+const WAKE_BEAT_RETRY = 200;
+const WAKE_BEAT_TRIES = 12;
 
 /** The colour the title screen flashes on its way out. */
 const TITLE_FLASH = [255, 246, 255] as const;
@@ -208,12 +221,22 @@ const MORGANA_HUG = 'morgana_story_hug';
 const MORGANA_STORY_COIN = 'morgana_story_coin';
 
 /**
- * The first thing said on a new day, and `seraphina_goodnight`'s bookend.
+ * The wake beat: Dad, standing beside her bed, saying good morning.
  *
- * Only ever said on the far side of a night — the title screen has its own
- * greeting, and a doorway is not a morning.
+ * Two lines rather than one because it is two sentences with a bang between
+ * them, and a mid-line bang is a second of a lit-up sentence with no word lit —
+ * see the say/text split all over `lines.json`. Splitting it also means the
+ * second half is the one that ends the beat, which is what `dadJoinsThem` hangs
+ * off.
+ *
+ * It replaced `seraphina_morning` on 2026-08-16 (Matt): the day used to open
+ * with her saying "good morning" to nobody, and now it opens with somebody
+ * saying it to her. Said on the far side of a night *and* on a cold start —
+ * every new day is this — but never on a doorway, because a doorway is not a
+ * morning.
  */
-const MORNING = 'seraphina_morning';
+const MORNING_HELLO = 'dad_morning_hi';
+const MORNING_BREAKFAST = 'dad_morning_breakfast';
 
 /**
  * What a `gather` phase's things are drawn as, keyed by the one word the quest
@@ -415,10 +438,13 @@ export class RoomScene extends Phaser.Scene {
   private pickups: GroundItem[] = [];
   private shimmers: Shimmer[] = [];
   /**
-   * Everybody with a cloud over their head. A list, because there are two
-   * quests and neither has been taken until one of them has — see `quests.ts`.
+   * Everybody with a cloud over their head. A list, because there are three
+   * quests and none has been taken until one of them has — see `quests.ts`.
+   *
+   * Paired with whose head it is, rather than a bare list of clouds, because a
+   * person at the breakfast table potters and their cloud has to go with them.
    */
-  private markers: QuestMarker[] = [];
+  private markers: { npc: Npc; marker: QuestMarker }[] = [];
 
   /**
    * The ring of trees a quest planted, and the light on each of them.
@@ -576,8 +602,9 @@ export class RoomScene extends Phaser.Scene {
     // Everybody standing in this zone, queued alongside her. Their sheets are
     // hers with different files in the slots, so this is the same call.
     for (const npc of this.mapData?.npcs ?? []) preloadCharacter(this, sheetFor(npc.sheet));
-    // And anybody the quest has moved here, who is in nobody's map file.
-    for (const guest of quests.guests(this.zoneId)) preloadCharacter(this, sheetFor(guest.sheet));
+    // And anybody the quest or the day's schedule has moved here, who is in
+    // nobody's map file — the breakfast table is three of those.
+    for (const person of peopleIn(this.zoneId)) preloadCharacter(this, sheetFor(person.sheet));
     preloadToolIcons(this);
     // One sheet, queued everywhere. A quest can put bunnies in any zone and the
     // scene has no way of knowing which before the map is up, so the cheapest
@@ -690,32 +717,19 @@ export class RoomScene extends Phaser.Scene {
     // Their animations are registered per sheet and the call is idempotent, so a
     // zone with two children drawn off the same stack pays for one.
     //
-    // Anybody the quest has taken somewhere else is left out — they are standing
-    // in the cave, not on their own doorstep, and a person in two places at once
-    // is worse than a person missing from one. See `gather` on a Quest.
+    // Anybody the quest or the schedule has taken somewhere else is left out —
+    // they are standing in the cave or round the breakfast table, not on their
+    // own doorstep, and a person in two places at once is worse than a person
+    // missing from one. See `gather` on a Quest and `state/schedule.ts`.
     for (const def of map.npcs ?? []) {
-      if (quests.away(def.id)) continue;
+      if (isAway(def.id)) continue;
       registerCharacterAnims(this, sheetFor(def.sheet));
       this.npcs.push(new Npc(this, def));
     }
-    // ...and anybody it has brought here instead. They are ordinary people from
-    // this point on: the green button, the balloon and the jostle do not know
-    // the difference, because there is none.
-    for (const guest of quests.guests(this.zoneId)) {
-      registerCharacterAnims(this, sheetFor(guest.sheet));
-      this.npcs.push(
-        new Npc(this, {
-          id: guest.id,
-          sheet: guest.sheet,
-          // A guest is written in tiles, the way a quest writes everything; a
-          // map npc arrives in pack pixels, having been through the generator.
-          x: guest.x * TILE,
-          y: guest.y * TILE,
-          facing: guest.facing,
-          lines: [...guest.lines],
-        } satisfies MapNpc),
-      );
-    }
+    // ...and anybody either of them has brought here instead. They are ordinary
+    // people from this point on: the green button, the balloon and the jostle do
+    // not know the difference, because there is none.
+    for (const person of peopleIn(this.zoneId)) this.npcs.push(this.makePerson(person));
 
     // The ring on the floor, where the map says there is one. It is the zone's
     // furniture and not a phase's: somebody scratched it into this rock long
@@ -968,6 +982,16 @@ export class RoomScene extends Phaser.Scene {
     this.world.revealBehind(this.player.x, this.player.y);
     this.updateHitboxes();
     this.watchForStumpGap();
+    // Whoever is pottering, pottering. Only the breakfast table does, so this is
+    // a cheap `some` on a list of at most four for the rest of the day — and
+    // when it is true, three things have to be told a person has moved: the
+    // green button's list, the hooks, and any cloud over their head.
+    if (this.npcs.some((npc) => npc.roams)) {
+      for (const npc of this.npcs) npc.tick(delta, this.world);
+      this.refreshInteractables();
+      this.syncNpcHooks();
+      for (const { npc, marker } of this.markers) marker.moveTo(npc.x, npc.y);
+    }
     // She walks through people, so they wobble when she does. It is the only
     // thing that stops walking through somebody feeling like walking through a
     // photograph of them.
@@ -1175,7 +1199,9 @@ export class RoomScene extends Phaser.Scene {
       y: npc.y,
       facing: npc.facing,
       lines: [...npc.def.lines],
+      roams: npc.roams,
     }));
+    hooks.schedule = schedule.state;
   }
 
   private syncToolHooks(): void {
@@ -1638,6 +1664,14 @@ export class RoomScene extends Phaser.Scene {
     this.leaving = true;
     hooks.transitioning = true;
 
+    // Her first step out of the house is the end of breakfast: the three of them
+    // stop being round the table and are at the shed, the hideout and the pond
+    // by the time the far side is built. Called here rather than on arrival so
+    // that build already knows — a zone that scattered them one frame late would
+    // draw an empty village and then pop three people into it. One-way, and
+    // free to call every time she goes out; see `state/schedule.ts`.
+    if (this.zoneId === 'house' && door.def.to === 'outside') schedule.scatter();
+
     this.bubble.stop();
     this.prompt.setVisible(false);
     this.stickHint?.dismiss();
@@ -1667,27 +1701,35 @@ export class RoomScene extends Phaser.Scene {
    * Coming in. Through a doorway it is the far half of that doorway's flourish;
    * waking up it is the morning; out of the title screen it is the title's own
    * flash, unchanged.
+   *
+   * Two of the three are a **new day**, and a new day is the wake beat: she is
+   * at her bed, her father is standing beside it, and he says good morning. The
+   * doorway is the one that is not.
    */
   private arrive(): void {
     // Morning first, because it is the only one of the three that has to paint
     // the frame it opens on: the night has to still be up when the first frame
     // of this zone is drawn, or the restart shows as a flash of daylight.
     if (this.waking) {
-      // And she says so, once the morning is off the screen. An ordinary
-      // balloon over her own head, not a takeover: she is already driving
-      // while it is up, the offers are already back over their heads, and
-      // walking away or poking something else replaces it the way it replaces
-      // any other line. The one thing it must not do is talk over the sunrise
-      // it is about, which is what the callback is for.
+      // And he says so, once the morning is off the screen. The one thing the
+      // greeting must not do is talk over the sunrise it is about, which is what
+      // the callback is for.
       playSunrise(this, { x: this.player.x, y: this.player.y, sparkles: this.sparkles }, () => {
         if (this.leaving || !this.scene.isActive()) return;
-        this.sayFrom(null, MORNING);
+        this.dadSaysGoodMorning();
       });
       return;
     }
 
     if (!this.arrivalFlourish) {
+      // Out of the title screen, which is the day's other beginning. There is
+      // no night to lift, so the beat hangs off the flash instead — the same
+      // sentence out of the same mouth, a moment after she can see the room.
       this.cameras.main.fadeIn(FADE_IN, ...TITLE_FLASH);
+      this.time.delayedCall(FADE_IN + WAKE_BEAT_GAP, () => {
+        if (this.leaving || !this.scene.isActive()) return;
+        this.dadSaysGoodMorning();
+      });
       return;
     }
 
@@ -1697,6 +1739,66 @@ export class RoomScene extends Phaser.Scene {
       kind: this.arrivalFlourish,
       sparkles: this.sparkles,
     });
+  }
+
+  /**
+   * "Hi Seraphina! Sneak and Morgana are getting breakfast, join us when you're
+   * ready!" — said out of his own mouth, over his own head, beside her bed.
+   *
+   * A balloon and not a takeover: she is already driving while it is up, the
+   * morning's three offers are already over their heads, and walking away or
+   * poking something else replaces it the way it replaces any other line. It
+   * replaced `seraphina_morning`, which was her saying good morning to an empty
+   * room (Matt, 2026-08-16).
+   *
+   * He goes and joins the other two when he has finished — see `dadJoinsThem`.
+   * That is hung off the *second* line's length rather than a guessed delay, for
+   * the reason `sayInstructionAfter` is: a father who vanished mid-sentence
+   * would be a sentence she never got to the end of.
+   */
+  private dadSaysGoodMorning(tries = 0): void {
+    // The manifest may still be in the air. The title screen starts fetching it
+    // and the room is playable before it lands, so on a cold start the greeting
+    // can be due a fraction of a second too early — and a greeting with no words
+    // to put on screen is a greeting she never got. Waited for rather than spent,
+    // the same rule `dadCallsHer` follows; given up on after a couple of seconds,
+    // because a manifest that has not arrived by then is not arriving.
+    if (!this.voice.get(MORNING_HELLO)) {
+      if (tries >= WAKE_BEAT_TRIES) return;
+      this.time.delayedCall(WAKE_BEAT_RETRY, () => {
+        if (this.leaving || !this.scene.isActive()) return;
+        this.dadSaysGoodMorning(tries + 1);
+      });
+      return;
+    }
+
+    this.sayFrom('dad', MORNING_HELLO);
+    this.sayNext(MORNING_HELLO, 'dad', MORNING_BREAKFAST, () => {
+      const spoken = this.voice.get(MORNING_BREAKFAST)?.duration ?? 0;
+      this.time.delayedCall((spoken + 0.6) * 1000, () => {
+        if (this.leaving || !this.scene.isActive()) return;
+        this.dadJoinsThem();
+      });
+    });
+  }
+
+  /**
+   * Dad leaves the bedside for the kitchen, in a burst.
+   *
+   * The relocation-burst rather than a walk: nothing in this game paths an NPC
+   * across four rooms, and a father who mimed his way through the passage would
+   * be a new movement system for one journey a day. The burst is the idiom the
+   * quests already use for "he went on ahead", and it is the same event.
+   *
+   * Safe to call twice and safe to call in the wrong zone — the schedule's flag
+   * is idempotent and `moveGuestsIn` only touches whoever actually moved.
+   */
+  private dadJoinsThem(): void {
+    if (!schedule.dadIsAtBedside) return;
+    schedule.dadJoinsBreakfast();
+    this.moveGuestsIn();
+    this.refreshInteractables();
+    this.refreshQuestHud();
   }
 
   // --- the juice ---------------------------------------------------------
@@ -1721,6 +1823,11 @@ export class RoomScene extends Phaser.Scene {
     const line = this.whatTheySay(npc);
     if (!line) return;
 
+    // Somebody pottering stands still while they are talking. The balloon is
+    // anchored where the speaker was when it went up, so a person who wandered
+    // off mid-sentence would leave their own words behind — and standing still
+    // to answer is what a person does anyway.
+    npc.hold((this.voice.get(line)?.duration ?? 0) + 0.5);
     this.sparkles.explode(14, npc.x, npc.y - 40);
     this.bubble.say(line, { id: npc.id, x: npc.x, y: npc.y });
     hooks.sparkles += 1;
@@ -1760,7 +1867,7 @@ export class RoomScene extends Phaser.Scene {
    */
   private tookTheJob(offerLine: string): void {
     playFanfare();
-    for (const marker of this.markers) marker.destroy();
+    for (const { marker } of this.markers) marker.destroy();
     this.markers = [];
     this.sparkles.explode(60, this.player.x, this.player.y - 40);
     hooks.sparkles += 1;
@@ -1907,33 +2014,64 @@ export class RoomScene extends Phaser.Scene {
   }
 
   /**
-   * Somebody the quest has just moved, moved — now, rather than the next time
-   * this zone is built.
+   * Somebody who is not in this zone's map file, as an ordinary Npc.
+   *
+   * The one place a `Person` — a quest's guest or the breakfast table's — turns
+   * into somebody standing on the floor, so the two sources cannot drift apart.
+   * From here on nothing knows the difference: the green button, the balloon and
+   * the jostle treat them exactly like a person the generator put down.
+   */
+  private makePerson(person: Person): Npc {
+    registerCharacterAnims(this, sheetFor(person.sheet));
+    const npc = new Npc(this, {
+      id: person.id,
+      sheet: person.sheet,
+      // A guest is written in tiles, the way a quest and the schedule write
+      // everything; a map npc arrives in pack pixels, having been through the
+      // generator.
+      x: person.x * TILE,
+      y: person.y * TILE,
+      facing: person.facing,
+      lines: [...person.lines],
+    } satisfies MapNpc);
+    npc.setRoam(person.roam ?? null);
+    return npc;
+  }
+
+  /**
+   * Somebody the quest or the schedule has just moved, moved — now, rather than
+   * the next time this zone is built.
    *
    * `gather` was written for the cave: Sneak and Morgana go on ahead while she is
    * walking there, and the walk itself is a doorway, so by the time she arrives
    * the zone has been rebuilt with them in it. The second quest is given and
    * done in the same field. Its giver is standing a stride in front of her when
    * she takes it, and waiting for a doorway would mean either a den with nobody
-   * at it or Morgana in two places, depending which way she went first.
+   * at it or Morgana in two places, depending which way she went first. Dad
+   * leaving her bedside for the breakfast table is the same problem again, in a
+   * room she is standing in the middle of.
    *
    * So the person is picked up and put down, with a burst at each end — which is
    * the same "she went on ahead" the cave already tells, said in the one second
-   * where it can actually be watched. Nobody is copied and nobody is duplicated:
-   * this moves the Npc that is already standing here, and only builds one for a
-   * guest the zone did not have.
+   * where it can actually be watched. Nobody is copied and nobody is duplicated.
+   *
+   * **Only whoever actually changed is touched**, which is what makes this safe
+   * to call when three people are standing round a table and one of them has
+   * just been given a job. Where a person came *from* is `def`, which is fixed
+   * when they are built — not where they are standing, which for somebody
+   * pottering is a couple of tiles from either.
    */
   private moveGuestsIn(): void {
-    const guests = quests.guests(this.zoneId);
-    // Anybody the quest has just sent somewhere *else* goes first. Storytime is
-    // given by the pond and read on the rug, so the press that takes it has to
-    // take Morgana off the grass as well as put her on the rug — and a person left
-    // standing where she no longer is would be the same bug as a person in two
-    // places, which is the one thing `gather` exists to avoid. The next build of
-    // this zone would have left her out anyway; this is that, one second early
-    // and where it can be watched.
+    const here = peopleIn(this.zoneId);
+    // Anybody just sent somewhere *else* goes first. Storytime is given by the
+    // pond and read on the rug, so the press that takes it has to take Morgana
+    // off the grass as well as put her on the rug — and a person left standing
+    // where she no longer is would be the same bug as a person in two places,
+    // which is the one thing `gather` exists to avoid. The next build of this
+    // zone would have left her out anyway; this is that, one second early and
+    // where it can be watched.
     const sent = this.npcs.filter(
-      (npc) => quests.away(npc.id) && !guests.some((guest) => guest.id === npc.id),
+      (npc) => isAway(npc.id) && !here.some((person) => person.id === npc.id),
     );
     for (const gone of sent) {
       this.sparkles.explode(30, gone.x, gone.y - HEAD_GAP);
@@ -1946,33 +2084,38 @@ export class RoomScene extends Phaser.Scene {
       this.syncNpcHooks();
     }
 
-    if (!guests.length) return;
+    if (!here.length) return;
 
-    for (const guest of guests) {
-      const to = { x: guest.x * TILE_SIZE, y: guest.y * TILE_SIZE };
-      const here = this.npcs.find((npc) => npc.id === guest.id);
-      if (!here) {
-        registerCharacterAnims(this, sheetFor(guest.sheet));
-        this.npcs.push(
-          new Npc(this, {
-            id: guest.id,
-            sheet: guest.sheet,
-            x: guest.x * TILE,
-            y: guest.y * TILE,
-            facing: guest.facing,
-            lines: [...guest.lines],
-          } satisfies MapNpc),
-        );
-        this.sparkles.explode(30, to.x, to.y - HEAD_GAP);
+    let moved = false;
+    for (const person of here) {
+      const at = { x: person.x * TILE, y: person.y * TILE };
+      const to = { x: person.x * TILE_SIZE, y: person.y * TILE_SIZE };
+      const already = this.npcs.find((npc) => npc.id === person.id);
+      // Already standing where this says, saying what this says: nothing to do,
+      // and a burst over their head would be a special effect for no event.
+      if (
+        already &&
+        already.def.x === at.x &&
+        already.def.y === at.y &&
+        already.def.lines.join(' ') === person.lines.join(' ')
+      ) {
         continue;
       }
 
-      this.sparkles.explode(30, here.x, here.y - HEAD_GAP);
-      here.setPosition(to.x, to.y);
-      here.setDepth(to.y);
-      here.face(guest.facing);
+      if (already) {
+        this.sparkles.explode(30, already.x, already.y - HEAD_GAP);
+        already.destroy();
+        this.npcs = this.npcs.filter((npc) => npc !== already);
+      }
+      // Rebuilt rather than repositioned, because a person who has moved has
+      // usually also changed what they have to say — the breakfast table and the
+      // reading rug are two different sets of lines out of one mouth.
+      this.npcs.push(this.makePerson(person));
       this.sparkles.explode(30, to.x, to.y - HEAD_GAP);
+      moved = true;
     }
+
+    if (!moved) return;
 
     playWhoosh();
     hooks.sparkles += 1;
@@ -2127,7 +2270,7 @@ export class RoomScene extends Phaser.Scene {
     this.sparkles.explode(PEN_TWINKLE, lit.glow.x, lit.glow.y);
   }
 
-  /** The row of slots, the yellow dot, and the bubble over the boy next door. */
+  /** The row of slots, the yellow dot, and the bubble over whoever has a job. */
   private refreshQuestHud(): void {
     this.questRow.show(quests.slots);
 
@@ -2137,12 +2280,20 @@ export class RoomScene extends Phaser.Scene {
     // not. That last transition is why this runs at the end of a quest and not
     // only at the start of one: the bubble has to come back on the instant, over
     // whoever is standing in the zone she happens to have finished in.
+    // Compared person by person rather than by counting, because a person who
+    // has been picked up and put down is a *different* Npc with the same id —
+    // see `moveGuestsIn` — and a cloud still pointing at the destroyed one would
+    // hang in the air over an empty patch of kitchen.
     const wants = this.npcs.filter((npc) => quests.offerFrom(npc.id) !== null);
-    if (wants.length !== this.markers.length) {
-      for (const marker of this.markers) marker.destroy();
-      this.markers = wants.map((npc) =>
-        makeQuestMarker(this, npc.x, npc.y, npc.headHeight + HEAD_GAP + 26),
-      );
+    const unchanged =
+      wants.length === this.markers.length &&
+      wants.every((npc, i) => this.markers[i]!.npc === npc);
+    if (!unchanged) {
+      for (const { marker } of this.markers) marker.destroy();
+      this.markers = wants.map((npc) => ({
+        npc,
+        marker: makeQuestMarker(this, npc.x, npc.y, npc.headHeight + HEAD_GAP + 26),
+      }));
     }
     this.syncQuestHooks();
   }
@@ -3118,6 +3269,9 @@ export class RoomScene extends Phaser.Scene {
     const who = npcId ? this.npcs.find((npc) => npc.id === npcId) : undefined;
     if (who) {
       who.lookAt(this.player.x, this.player.y);
+      // Held still for the length of it, the same as being spoken to — see
+      // `talkTo`, where the reason is written down.
+      who.hold((this.voice.get(line)?.duration ?? 0) + 0.5);
       this.bubble.say(line, { id: who.id, x: who.x, y: who.y });
       this.syncNpcHooks();
     } else {

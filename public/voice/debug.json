@@ -3,10 +3,10 @@
   "fallback": "edge-tts",
   "reviewScore": 0.4,
   "totals": {
-    "lines": 72,
-    "recorded": 71,
+    "lines": 78,
+    "recorded": 68,
     "simulated": 0,
-    "stale": 1,
+    "stale": 3,
     "byDesign": 4
   },
   "groups": [
@@ -14,21 +14,21 @@
       "key": "dad/dad",
       "recorded": 12,
       "simulated": 0,
-      "total": 12,
+      "total": 15,
       "byDesign": null
     },
     {
       "key": "morgana/morgana",
       "recorded": 13,
       "simulated": 0,
-      "total": 13,
+      "total": 15,
       "byDesign": null
     },
     {
       "key": "seraphina/seraphina",
-      "recorded": 30,
+      "recorded": 27,
       "simulated": 0,
-      "total": 30,
+      "total": 29,
       "byDesign": null
     },
     {
@@ -42,7 +42,7 @@
       "key": "sneak/sneak",
       "recorded": 16,
       "simulated": 0,
-      "total": 17,
+      "total": 19,
       "byDesign": null
     }
   ],
@@ -256,6 +256,76 @@
       "flags": [],
       "low": [],
       "seconds": 1.4
+    },
+    {
+      "id": "dad_breakfast",
+      "speaker": "dad",
+      "profile": "dad",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.369
+    },
+    {
+      "id": "morgana_early",
+      "speaker": "morgana",
+      "profile": "morgana",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.373
+    },
+    {
+      "id": "morgana_breakfast",
+      "speaker": "morgana",
+      "profile": "morgana",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.078
+    },
+    {
+      "id": "sneak_allnight",
+      "speaker": "sneak",
+      "profile": "sneak",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.478
+    },
+    {
+      "id": "sneak_hideout",
+      "speaker": "sneak",
+      "profile": "sneak",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 2.514
+    },
+    {
+      "id": "dad_morning_hi",
+      "speaker": "dad",
+      "profile": "dad",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 1.314
+    },
+    {
+      "id": "dad_morning_breakfast",
+      "speaker": "dad",
+      "profile": "dad",
+      "provider": "edge-tts",
+      "batch": null,
+      "flags": [],
+      "low": [],
+      "seconds": 3.869
     },
     {
       "id": "sneak_quest_offer",
@@ -811,19 +881,13 @@
       "id": "seraphina_recap_story",
       "speaker": "seraphina",
       "profile": "seraphina",
-      "provider": "firefly",
+      "provider": "edge-tts",
       "batch": "seraphina",
       "flags": [
-        "low-confidence"
+        "stale"
       ],
-      "low": [
-        {
-          "word": "a",
-          "score": 0.2496,
-          "index": 5
-        }
-      ],
-      "seconds": 1.885
+      "low": [],
+      "seconds": 2.754
     },
     {
       "id": "seraphina_recap_bunnies",
@@ -849,11 +913,13 @@
       "id": "seraphina_recap_errand",
       "speaker": "seraphina",
       "profile": "seraphina",
-      "provider": "firefly",
+      "provider": "edge-tts",
       "batch": "seraphina",
-      "flags": [],
+      "flags": [
+        "stale"
+      ],
       "low": [],
-      "seconds": 2.1625
+      "seconds": 3.352
     },
     {
       "id": "seraphina_recap_stones",
@@ -874,16 +940,6 @@
       "flags": [],
       "low": [],
       "seconds": 2.095
-    },
-    {
-      "id": "seraphina_morning",
-      "speaker": "seraphina",
-      "profile": "seraphina",
-      "provider": "firefly",
-      "batch": "seraphina",
-      "flags": [],
-      "low": [],
-      "seconds": 1.56
     },
     {
       "id": "seraphina_goodnight",

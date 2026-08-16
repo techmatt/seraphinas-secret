@@ -15,12 +15,12 @@
     "morgana": {
       "voice": "Anish",
       "settings": { "speed": "TBD", "pitch": "TBD", "style": "TBD" },
-      "note": "The little sister. Brighter and quicker than Seraphina. edge-tts stands in at +6%, +40Hz."
+      "note": "The BIG sister (canon changed 2026-08-16; was the little one). Still brighter and quicker than Seraphina — the pitch and rate here are a recorded voice's stand-in, not a statement about her age, and moving them would restage every Morgana clip for nothing. edge-tts stands in at +6%, +40Hz."
     },
     "sneak": {
       "voice": "Erin",
       "settings": { "speed": "TBD", "pitch": "TBD", "style": "TBD" },
-      "note": "The faerie boy. Lower than the girls. edge-tts stands in at +4%, -35Hz."
+      "note": "The BIG brother (canon changed 2026-08-16; was the boy next door), and still the one with the spell book. Lower than the girls. edge-tts stands in at +4%, -35Hz."
     },
     "storybook": {
       "provider": "edge-tts",

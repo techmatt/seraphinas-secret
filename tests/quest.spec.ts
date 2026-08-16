@@ -10,6 +10,7 @@ import {
   standByTree,
   standNear,
   standOnTile,
+  stepOutside,
   tap,
   waitForQuiet,
   waitForVoice,
@@ -197,6 +198,9 @@ async function afterInstruction(page: Page, line: string) {
 test('the faerie quest, from the offer to the cave', async ({ page }) => {
   const { errors } = await bootGame(page);
   await waitForVoice(page);
+  // Out of the house first: the day starts at the breakfast table and every
+  // claim below is about the village. See `stepOutside`.
+  await stepOutside(page);
 
   // Before anything: a boy with a cloud over his head, and no quest.
   const idle = await readHooks(page);
@@ -494,6 +498,9 @@ test('the yellow button remembers, the wrong tool cannot spoil it, a doorway doe
 }) => {
   const { errors } = await bootGame(page);
   await waitForVoice(page);
+  // Out of the house first: the day starts at the breakfast table and every
+  // claim below is about the village. See `stepOutside`.
+  await stepOutside(page);
 
   // Nothing on: the button says nothing, which is the only honest answer.
   await tap(page, 'KeyY');
@@ -835,6 +842,9 @@ test('the bunny rescue, the faerie quest after it, and a night that says both', 
   test.setTimeout(180_000);
   const { errors } = await bootGame(page);
   await waitForVoice(page);
+  // Out of the house first: the day starts at the breakfast table and every
+  // claim below is about the village. See `stepOutside`.
+  await stepOutside(page);
 
   const penTrees = (hooks: Snapshot) => hooks.trees.filter((t) => t.id.startsWith('pen_'));
   const bunnyState = (hooks: Snapshot, id: string) => {

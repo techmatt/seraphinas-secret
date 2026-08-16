@@ -8,6 +8,7 @@ import {
   readHooks,
   standByProp,
   standByTree,
+  stepOutside,
   tap,
   type Hooks,
   type Snapshot,
@@ -229,6 +230,8 @@ function pickTree(hooks: Snapshot, choppable: boolean, skip: string[] = []) {
  */
 test('three whacks fell a tree, two more give the ground back', async ({ page }) => {
   const { errors } = await bootGame(page);
+  // The day starts indoors; the wood does not. See `stepOutside`.
+  await stepOutside(page);
 
   const start = await readHooks(page);
   const target = pickTree(start, true);
@@ -322,6 +325,7 @@ test('the coloured buttons: blue cycles the row, green takes what is in front of
   page,
 }) => {
   const { errors } = await bootGame(page);
+  await stepOutside(page);
 
   const start = await readHooks(page);
   expect(start.tools.slots, 'four boxes, the axe in the first and three empty').toEqual([

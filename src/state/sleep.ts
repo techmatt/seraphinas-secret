@@ -25,6 +25,7 @@
 import { quests } from '../quest/QuestEngine';
 import { toolBelt } from '../world/ToolBelt';
 import { dayClock } from './dayClock';
+import { schedule } from './schedule';
 import { session } from './session';
 
 /**
@@ -40,7 +41,10 @@ import { session } from './session';
  *  - the **offer counters**, so a pitch she was one press into starts again from
  *    its first line;
  *  - the **day clock**, which is the light: she wakes into a morning, however
- *    late in the evening she went to bed, and Dad has not called her in yet.
+ *    late in the evening she went to bed, and Dad has not called her in yet;
+ *  - the **schedule**, which is where the three of them are standing: the day
+ *    goes back to breakfast and Dad back to her bedside, so every morning opens
+ *    the same way however far she wandered yesterday. See `state/schedule.ts`.
  *
  * And the one thing it does *not* clear: her coins. See `resetForSleep`.
  *
@@ -58,4 +62,5 @@ export function nightPasses(): void {
   toolBelt.clear();
   quests.forgetOffers();
   dayClock.wake();
+  schedule.reset();
 }

@@ -678,6 +678,340 @@
       "duration": 1.4
     }
   },
+  "dad_breakfast": {
+    "hash": "bbeff6bdb1c4cd31",
+    "entry": {
+      "id": "dad_breakfast",
+      "speaker": "dad",
+      "text": "Breakfast is the best part of the day",
+      "audio": "voice/dad_breakfast.mp3",
+      "words": [
+        {
+          "word": "Breakfast",
+          "start": 0.106,
+          "end": 0.744
+        },
+        {
+          "word": "is",
+          "start": 0.772,
+          "end": 0.925
+        },
+        {
+          "word": "the",
+          "start": 0.953,
+          "end": 1.078
+        },
+        {
+          "word": "best",
+          "start": 1.092,
+          "end": 1.425
+        },
+        {
+          "word": "part",
+          "start": 1.439,
+          "end": 1.703
+        },
+        {
+          "word": "of",
+          "start": 1.717,
+          "end": 1.8
+        },
+        {
+          "word": "the",
+          "start": 1.828,
+          "end": 1.939
+        },
+        {
+          "word": "day",
+          "start": 1.953,
+          "end": 2.369
+        }
+      ],
+      "duration": 2.369
+    }
+  },
+  "morgana_early": {
+    "hash": "2f36ae2d425e98f9",
+    "entry": {
+      "id": "morgana_early",
+      "speaker": "morgana",
+      "text": "Big sisters get up early, you know",
+      "audio": "voice/morgana_early.mp3",
+      "words": [
+        {
+          "word": "Big",
+          "start": 0.097,
+          "end": 0.345
+        },
+        {
+          "word": "sisters",
+          "start": 0.357,
+          "end": 0.911
+        },
+        {
+          "word": "get",
+          "start": 0.923,
+          "end": 1.1
+        },
+        {
+          "word": "up",
+          "start": 1.111,
+          "end": 1.288
+        },
+        {
+          "word": "early,",
+          "start": 1.3,
+          "end": 1.677
+        },
+        {
+          "word": "you",
+          "start": 1.96,
+          "end": 2.055
+        },
+        {
+          "word": "know",
+          "start": 2.067,
+          "end": 2.373
+        }
+      ],
+      "duration": 2.373
+    }
+  },
+  "morgana_breakfast": {
+    "hash": "deb4ec2146a55c51",
+    "entry": {
+      "id": "morgana_breakfast",
+      "speaker": "morgana",
+      "text": "I love having breakfast with you",
+      "audio": "voice/morgana_breakfast.mp3",
+      "words": [
+        {
+          "word": "I",
+          "start": 0.097,
+          "end": 0.274
+        },
+        {
+          "word": "love",
+          "start": 0.286,
+          "end": 0.64
+        },
+        {
+          "word": "having",
+          "start": 0.651,
+          "end": 1.029
+        },
+        {
+          "word": "breakfast",
+          "start": 1.041,
+          "end": 1.607
+        },
+        {
+          "word": "with",
+          "start": 1.618,
+          "end": 1.783
+        },
+        {
+          "word": "you",
+          "start": 1.795,
+          "end": 2.078
+        }
+      ],
+      "duration": 2.078
+    }
+  },
+  "sneak_allnight": {
+    "hash": "91014a10b18eb8e1",
+    "entry": {
+      "id": "sneak_allnight",
+      "speaker": "sneak",
+      "text": "I was up all night reading my spell book",
+      "audio": "voice/sneak_allnight.mp3",
+      "words": [
+        {
+          "word": "I",
+          "start": 0.098,
+          "end": 0.242
+        },
+        {
+          "word": "was",
+          "start": 0.254,
+          "end": 0.447
+        },
+        {
+          "word": "up",
+          "start": 0.459,
+          "end": 0.651
+        },
+        {
+          "word": "all",
+          "start": 0.663,
+          "end": 0.891
+        },
+        {
+          "word": "night",
+          "start": 0.903,
+          "end": 1.216
+        },
+        {
+          "word": "reading",
+          "start": 1.228,
+          "end": 1.552
+        },
+        {
+          "word": "my",
+          "start": 1.564,
+          "end": 1.721
+        },
+        {
+          "word": "spell",
+          "start": 1.733,
+          "end": 2.117
+        },
+        {
+          "word": "book",
+          "start": 2.129,
+          "end": 2.478
+        }
+      ],
+      "duration": 2.478
+    }
+  },
+  "sneak_hideout": {
+    "hash": "29adc82157dc558c",
+    "entry": {
+      "id": "sneak_hideout",
+      "speaker": "sneak",
+      "text": "Come visit my hideout next door later!",
+      "audio": "voice/sneak_hideout.mp3",
+      "words": [
+        {
+          "word": "Come",
+          "start": 0.098,
+          "end": 0.362
+        },
+        {
+          "word": "visit",
+          "start": 0.375,
+          "end": 0.735
+        },
+        {
+          "word": "my",
+          "start": 0.747,
+          "end": 0.915
+        },
+        {
+          "word": "hideout",
+          "start": 0.927,
+          "end": 1.432
+        },
+        {
+          "word": "next",
+          "start": 1.444,
+          "end": 1.781
+        },
+        {
+          "word": "door",
+          "start": 1.793,
+          "end": 2.045
+        },
+        {
+          "word": "later!",
+          "start": 2.057,
+          "end": 2.514
+        }
+      ],
+      "duration": 2.514
+    }
+  },
+  "dad_morning_hi": {
+    "hash": "340d10d0de201ad6",
+    "entry": {
+      "id": "dad_morning_hi",
+      "speaker": "dad",
+      "text": "Hi Seraphina!",
+      "audio": "voice/dad_morning_hi.mp3",
+      "words": [
+        {
+          "word": "Hi",
+          "start": 0.106,
+          "end": 0.383
+        },
+        {
+          "word": "Seraphina!",
+          "start": 0.411,
+          "end": 1.314
+        }
+      ],
+      "duration": 1.314
+    }
+  },
+  "dad_morning_breakfast": {
+    "hash": "90dce6097415fed3",
+    "entry": {
+      "id": "dad_morning_breakfast",
+      "speaker": "dad",
+      "text": "Sneak and Morgana are getting breakfast, join us when you're ready!",
+      "audio": "voice/dad_morning_breakfast.mp3",
+      "words": [
+        {
+          "word": "Sneak",
+          "start": 0.106,
+          "end": 0.578
+        },
+        {
+          "word": "and",
+          "start": 0.592,
+          "end": 0.689
+        },
+        {
+          "word": "Morgana",
+          "start": 0.717,
+          "end": 1.286
+        },
+        {
+          "word": "are",
+          "start": 1.314,
+          "end": 1.467
+        },
+        {
+          "word": "getting",
+          "start": 1.494,
+          "end": 1.814
+        },
+        {
+          "word": "breakfast,",
+          "start": 1.842,
+          "end": 2.425
+        },
+        {
+          "word": "join",
+          "start": 2.647,
+          "end": 2.925
+        },
+        {
+          "word": "us",
+          "start": 2.953,
+          "end": 3.092
+        },
+        {
+          "word": "when",
+          "start": 3.119,
+          "end": 3.258
+        },
+        {
+          "word": "you're",
+          "start": 3.286,
+          "end": 3.425
+        },
+        {
+          "word": "ready!",
+          "start": 3.439,
+          "end": 3.869
+        }
+      ],
+      "duration": 3.869
+    }
+  },
   "sneak_quest_offer": {
     "hash": "ab71a42a035365e4",
     "entry": {
@@ -2751,55 +3085,55 @@
     }
   },
   "seraphina_recap_story": {
-    "hash": "9cdfd77950c633c8",
+    "hash": "c69af289a43d2071",
     "entry": {
       "id": "seraphina_recap_story",
       "speaker": "seraphina",
-      "text": "I read my little sister a whole story.",
+      "text": "I read my big sister a whole story.",
       "audio": "voice/seraphina_recap_story.mp3",
       "words": [
         {
           "word": "I",
-          "start": 0.04,
-          "end": 0.0965
+          "start": 0.104,
+          "end": 0.308
         },
         {
           "word": "read",
-          "start": 0.0965,
-          "end": 0.2966
+          "start": 0.322,
+          "end": 0.621
         },
         {
           "word": "my",
-          "start": 0.2966,
-          "end": 0.4166
+          "start": 0.634,
+          "end": 0.824
         },
         {
-          "word": "little",
-          "start": 0.4166,
-          "end": 0.6567
+          "word": "big",
+          "start": 0.838,
+          "end": 1.151
         },
         {
           "word": "sister",
-          "start": 0.6567,
-          "end": 0.9568
+          "start": 1.164,
+          "end": 1.721
         },
         {
           "word": "a",
-          "start": 0.9568,
-          "end": 1.0769
+          "start": 1.735,
+          "end": 1.789
         },
         {
           "word": "whole",
-          "start": 1.0769,
-          "end": 1.417
+          "start": 1.803,
+          "end": 2.129
         },
         {
           "word": "story.",
-          "start": 1.417,
-          "end": 1.885
+          "start": 2.142,
+          "end": 2.754
         }
       ],
-      "duration": 1.885
+      "duration": 2.754
     }
   },
   "seraphina_recap_bunnies": {
@@ -2912,55 +3246,60 @@
     }
   },
   "seraphina_recap_errand": {
-    "hash": "471cda6f2dfdeabe",
+    "hash": "258d4cd112c00779",
     "entry": {
       "id": "seraphina_recap_errand",
       "speaker": "seraphina",
-      "text": "I helped my friend look for magic stones.",
+      "text": "I helped my big brother look for magic stones.",
       "audio": "voice/seraphina_recap_errand.mp3",
       "words": [
         {
           "word": "I",
-          "start": 0.0475,
-          "end": 0.0871
+          "start": 0.104,
+          "end": 0.281
         },
         {
           "word": "helped",
-          "start": 0.0871,
-          "end": 0.3872
+          "start": 0.295,
+          "end": 0.675
         },
         {
           "word": "my",
-          "start": 0.3872,
-          "end": 0.5472
+          "start": 0.689,
+          "end": 0.865
         },
         {
-          "word": "friend",
-          "start": 0.5472,
-          "end": 0.8874
+          "word": "big",
+          "start": 0.879,
+          "end": 1.218
+        },
+        {
+          "word": "brother",
+          "start": 1.232,
+          "end": 1.667
         },
         {
           "word": "look",
-          "start": 0.8874,
-          "end": 1.1475
+          "start": 1.68,
+          "end": 1.939
         },
         {
           "word": "for",
-          "start": 1.1475,
-          "end": 1.3276
+          "start": 1.952,
+          "end": 2.129
         },
         {
           "word": "magic",
-          "start": 1.3276,
-          "end": 1.7077
+          "start": 2.142,
+          "end": 2.632
         },
         {
           "word": "stones.",
-          "start": 1.7077,
-          "end": 2.1625
+          "start": 2.645,
+          "end": 3.352
         }
       ],
-      "duration": 2.1625
+      "duration": 3.352
     }
   },
   "seraphina_recap_stones": {
@@ -3065,48 +3404,6 @@
         }
       ],
       "duration": 2.095
-    }
-  },
-  "seraphina_morning": {
-    "hash": "cf1c18bd748b2b81",
-    "entry": {
-      "id": "seraphina_morning",
-      "speaker": "seraphina",
-      "text": "Good morning! A brand new day!",
-      "audio": "voice/seraphina_morning.mp3",
-      "words": [
-        {
-          "word": "Good",
-          "start": 0.04,
-          "end": 0.1728
-        },
-        {
-          "word": "morning!",
-          "start": 0.1728,
-          "end": 0.533
-        },
-        {
-          "word": "A",
-          "start": 0.618,
-          "end": 0.753
-        },
-        {
-          "word": "brand",
-          "start": 0.753,
-          "end": 1.0332
-        },
-        {
-          "word": "new",
-          "start": 1.0332,
-          "end": 1.1932
-        },
-        {
-          "word": "day!",
-          "start": 1.1932,
-          "end": 1.56
-        }
-      ],
-      "duration": 1.56
     }
   },
   "seraphina_goodnight": {

@@ -22,6 +22,7 @@ import {
   readHooks,
   snap,
   standAt,
+  stepOutside,
   walkThroughDoorway,
   withHitboxes,
 } from './harness';
@@ -51,6 +52,7 @@ const HITBOXES: Record<string, string> = {
 
 test('the exterior, landmark by landmark', { tag: '@slow' }, async ({ page }) => {
   const { errors } = await bootGame(page);
+  await stepOutside(page);
 
   const places: [string, string][] = [
     ['house_front', '20-house-front.png'],
@@ -100,6 +102,7 @@ test('the exterior, landmark by landmark', { tag: '@slow' }, async ({ page }) =>
  */
 test('the Secret Cave, empty', { tag: '@slow' }, async ({ page }) => {
   const { errors } = await bootGame(page);
+  await stepOutside(page);
   // Stood at the mouth before pressing it. The mountain path is most of the
   // width of the map from her own front door and walking it takes twenty
   // seconds — which is `world.spec`'s business, not a picture's.
@@ -125,6 +128,10 @@ test('the Secret Cave, empty', { tag: '@slow' }, async ({ page }) => {
 
 test('the house, room by room', { tag: '@slow' }, async ({ page }) => {
   const { errors } = await bootGame(page);
+  // Out and straight back in. The house is where she wakes, but the tour is of
+  // the house *she comes home to* — nobody indoors, the front door behind her —
+  // and the way to get that is to let the morning end first.
+  await stepOutside(page);
   await walkThroughDoorway(page, 'outside_to_house');
 
   const rooms: [string, string][] = [

@@ -63,7 +63,20 @@ export const OPENINGS = union(
  */
 export const FLOORS: FloorPaint[] = [{ pattern: 'boards', cells: rect(0, 0, COLS, ROWS) }];
 
+/**
+ * `start` is where a cold start puts her, and since 2026-08-16 that is her own
+ * bedroom rather than the front door: every day begins at her bed with her
+ * father standing beside it, and the first day of a session is a day.
+ *
+ * The spot is one arrangement with `BEDSIDE` in `src/state/schedule.ts` and it
+ * does not move without it. A step and a half out into the room from the bed's
+ * own dot at (3, 19.6) — far enough that the green dot when the flash clears is
+ * *him* and not the mattress she has just got out of, near enough that he is in
+ * reach without her taking a step. Facing up, which is where he is.
+ *
+ * `from_outside` is unchanged: the far side of the front door, in the playroom.
+ */
 export const SPAWNS = {
-  start: { x: 28.5, y: 25, facing: 'down' },
+  start: { x: 5, y: 20.4, facing: 'up' },
   from_outside: { x: 28.5, y: 25, facing: 'up' },
 } as const;

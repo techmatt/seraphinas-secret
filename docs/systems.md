@@ -46,7 +46,10 @@ the progress. The engine also owns the *offer* counter (`nextOfferLine`,
 applied at the next zone build, or immediately by `RoomScene.moveGuestsIn` when
 the job is taken in the same field it happens in. That method also sends a guest
 *away* from the zone she is standing in, which is how the story takes Morgana off
-the grass and puts her indoors on the press that takes it.
+the grass and puts her indoors on the press that takes it. Since 2026-08-16 it
+works off `peopleIn`/`isAway` rather than the engine directly, so it moves the
+day's schedule as well as a quest's guests, and it only touches whoever actually
+changed — three people round a breakfast table and one of them given a job.
 
 Quest furniture (where a stone stands, where the bunny pen goes) is in
 `quests.ts`, deliberately not in `content/world/` — so `world:build`'s
@@ -62,11 +65,44 @@ tile, no route, the faeries' rule. What each one is doing (`penned` / `loose` /
 than stored; the store holds one string, which bunny is at her heels. **The art
 is a frog** and that file is the only one that knows — see `engineering.md`.
 
+## The day's schedule — where the three of them are standing
+
+`src/state/schedule.ts` — one flag, two states, and the two functions the scene
+actually reads: `peopleIn(zone)` and `isAway(npcId)`.
+
+| State | Where | Ends when |
+| --- | --- | --- |
+| `breakfast` | Dad, Sneak and Morgana are all in the house, round the kitchen table, pottering within two tiles of their spot. Dad is at her bedside for the first beat, greeting her, and joins them when he has finished. | Her **first** step out of the front door. |
+| `scattered` | Everybody at the post `content/world/outside/people.ts` gives them: the shed, the hideout, the pond. | A night — `nightPasses()` puts it back to breakfast. |
+
+The transition is one-way and player-driven: `RoomScene.leaveThrough` calls
+`schedule.scatter()` on the house→outside doorway, before the far side is built,
+and walking back in does not bring anybody home. There is no clock in it, on
+purpose — a person who wandered off while she was not looking is a person she
+walked across the village to find and did not.
+
+**A quest outranks the schedule in both states.** `peopleIn` asks
+`quests.guests` first and only fills in whoever the quest has not claimed, and
+`isAway` is the union of the two — so storytime still moves Morgana to the rug
+and the bunny rescue still moves Dad to the den, whether or not the morning has
+ended. Idle lines are per-state: `TABLE_LINES` at breakfast, the map file's
+`lines` once scattered.
+
+Pottering is `Npc.setRoam` / `Npc.tick`, at a third of her walking speed with a
+pause at each end, and every target is checked against `TileWorld.canStand`
+first. Somebody being spoken to is held still for the length of the line
+(`Npc.hold`), because the balloon is anchored where the speaker was when it went
+up. Three things follow a person who moves: the green button's list, `hooks.npcs`
+and the thought bubble — see `QuestMarker.moveTo`.
+
+`hooks.schedule` is the state, for tests.
+
 ## Sleep
 
 `src/state/sleep.ts` — `nightPasses()` is the whole answer to "what does sleeping
-reset": the store, the tool belt, the offer counters, the day clock. Coins are
-the one exclusion and it lives in `SessionState.resetForSleep`.
+reset": the store, the tool belt, the offer counters, the day clock, and the
+schedule. Coins are the one exclusion and it lives in
+`SessionState.resetForSleep`.
 
 The sequence is `RoomScene.goToSleep` (bed, two presses). Ordering matters: the
 recap reads a store snapshot *before* the night clears it.
@@ -89,8 +125,25 @@ Only zones in `OUTDOOR_ZONES` (`src/world/zones.ts`) have an evening.
 space above the HUD (a camera fade would paint over the stars). No letters
 anywhere in it; sleep is drawn as motes, not a Z. `playSunrise` takes an
 `onMorning` callback, fired once the last of the light is off the screen:
-`RoomScene.arrive` hangs `seraphina_morning` on it, which is `seraphina_goodnight`'s
-bookend and the only line tied to waking.
+`RoomScene.arrive` hangs the **wake beat** on it — see below.
+
+## The wake beat
+
+`RoomScene.dadSaysGoodMorning` — every new day begins with Seraphina at her bed,
+her father standing beside it, and two spoken lines out of his mouth:
+`dad_morning_hi` and `dad_morning_breakfast`. When the second finishes he joins
+the other two in the kitchen, in the quests' own relocation burst
+(`dadJoinsThem`).
+
+**Every** new day: the sunrise after a night's sleep hangs it on `onMorning`, and
+a cold start hangs it on the title flash instead — `STARTING_ZONE` is `house` and
+`SPAWNS.start` is the bedside, so the first morning of a session is the same
+morning as the fifth. It waits for the voice manifest rather than being spent
+before it lands, the same rule `dadCallsHer` follows.
+
+It replaced `seraphina_morning` on 2026-08-16 (Matt), which was her saying good
+morning to an empty room. That line is retired from `lines.json`; its recording
+stays in `content/voice/clips/`, because a recording cannot be regenerated.
 
 ## Recap
 

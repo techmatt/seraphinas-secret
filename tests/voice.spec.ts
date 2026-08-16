@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { bootGame, readHooks, standByProp, waitForVoice, type Hooks } from './harness';
+import { bootGame, readHooks, standByProp, stepOutside, waitForVoice, type Hooks } from './harness';
 
 interface ManifestLine {
   id: string;
@@ -97,6 +97,10 @@ test('the manifest has a timed word for every word that will be shown', () => {
 test('a spoken line lights one word at a time, and the audio clock drives it', async ({ page }) => {
   const { errors } = await bootGame(page);
   await waitForVoice(page);
+  // The well is outdoors and the day starts indoors. Stepping out also gets the
+  // wake beat's own balloon off the screen, which is what makes "nothing is being
+  // said yet" a claim about the well rather than a race with her father.
+  await stepOutside(page);
 
   expect((await readHooks(page)).voice.lineId, 'nothing is being said yet').toBeNull();
 

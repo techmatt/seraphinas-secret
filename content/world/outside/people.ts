@@ -1,16 +1,22 @@
 /**
  * Who else is out here.
  *
- * Two children and a father, and the small arranged things that say what each
- * of them is doing. Nobody in this file blocks a tile: she walks straight
- * through her own sister, on purpose — see `NpcLayout` — so a person is a place
- * to stand, a way to face, and a list of lines.
+ * Her big brother, her big sister and their father, and the small arranged
+ * things that say what each of them is doing. Nobody in this file blocks a tile:
+ * she walks straight through her own sister, on purpose — see `NpcLayout` — so a
+ * person is a place to stand, a way to face, and a list of lines.
+ *
+ * **This file is where the three of them stand once the day has scattered
+ * them**, which is from her first step outdoors onwards. Before that they are
+ * all indoors having breakfast and none of these spots is occupied — see
+ * `src/state/schedule.ts`, which is the only thing that decides which of the two
+ * it is.
  *
  * Their spots were chosen the same way every cluster in the village was: a
- * person belongs somewhere that explains them. Sneak is on his own doorstep
- * because he lives there, Morgana is at the near shore of the pond because that
- * is where a small child picks things up off the ground, and Dad is outside his
- * shed because the shed is his.
+ * person belongs somewhere that explains them. Sneak is at the facade next door
+ * because that is his hideout and he is always at it, Morgana is at the near
+ * shore of the pond because that is where somebody picks things up off the
+ * ground, and Dad is outside his shed because the shed is his.
  */
 
 import type { NpcLayout } from '../../../tools/world/types.js';
@@ -19,10 +25,14 @@ import { BUILDINGS } from './plan.js';
 
 /**
  * Sneak's spot: the gap between Joey's front and Scar's, a row above the top
- * road, facing the street. Close enough to a facade to read as "he lives here"
+ * road, facing the street. Close enough to a facade to read as "this is his"
  * and far enough off both doors that the green dot over him is never in a
  * competition — a person standing on a doorstep would be a person you cannot
  * press without knocking.
+ *
+ * He is her big brother and he sleeps at home, so what the facade behind him is
+ * is his *hideout* — the place next door he is always at (Matt, 2026-08-16). The
+ * spot is unchanged by that; only what it means is.
  */
 const SNEAK_AT = { x: BUILDINGS.joey.door.x + 4.3, y: 12.3 } as const;
 
@@ -79,7 +89,7 @@ export const PEOPLE: NpcLayout[] = [
 ];
 
 /**
- * What the two children are doing, as scenery. Dad needs none: he is standing
+ * What her brother and sister are doing, as scenery. Dad needs none: he is standing
  * in a yard that is already dressed as a working one — the barrels, the trough
  * and the hay of `YARD` — and that says what he is doing better than one prop
  * at his feet would.

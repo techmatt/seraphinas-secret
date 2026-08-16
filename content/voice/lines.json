@@ -103,6 +103,48 @@
     "note": "His second, and it explains where he is standing. 'Tools' is the word it exists to teach: she has a belt of them and this is the only line in the game that says the word out loud."
   },
   {
+    "id": "dad_breakfast",
+    "speaker": "dad",
+    "text": "Breakfast is the best part of the day",
+    "note": "The breakfast table, and the whole of what he says there. Idle lines are per-schedule-state since 2026-08-16: dad_helper and dad_shed are about standing outside a shed, and at breakfast he is not. Matt's words, installed verbatim — no terminal stop, which costs nothing on a line with no mid-line punctuation to pause on. See src/state/schedule.ts."
+  },
+  {
+    "id": "morgana_early",
+    "speaker": "morgana",
+    "text": "Big sisters get up early, you know",
+    "note": "Her first at the table, and the one line in the game that says the new canon out loud: Morgana is the BIG sister (per Julia, ratified by Matt 2026-08-16). Matt's words, verbatim. The comma is mid-line and free — it is a mid-line '!' or '.' that buys a second of a lit sentence with no word lit."
+  },
+  {
+    "id": "morgana_breakfast",
+    "speaker": "morgana",
+    "text": "I love having breakfast with you",
+    "note": "Her second at the table. Pressing green again wraps between the two, the way every idle pair in the game does."
+  },
+  {
+    "id": "sneak_allnight",
+    "speaker": "sneak",
+    "text": "I was up all night reading my spell book",
+    "note": "His first at the table. The spell book is the same one lying open at his feet out at the hideout, and the same one the faerie quest is about — so what he says over breakfast and what he asks her for later are one boy."
+  },
+  {
+    "id": "sneak_hideout",
+    "speaker": "sneak",
+    "text": "Come visit my hideout next door later!",
+    "note": "His second, and it is a signpost as well as a line: the facade he stands at once the morning has scattered them is his hideout, not his house — he is her big brother and he lives here (Matt, 2026-08-16). Trailing bang, nothing mid-line."
+  },
+  {
+    "id": "dad_morning_hi",
+    "speaker": "dad",
+    "text": "Hi Seraphina!",
+    "note": "The wake beat's first half, said beside her bed on every new day — after a night's sleep and on a cold start alike. Two lines rather than one sentence with a bang in the middle of it: a mid-line '!' buys nearly a second of a lit-up sentence with no word lit, and the split is the same fix seraphina_hello and seraphina_goodnight use, taken to its end. See RoomScene.dadSaysGoodMorning."
+  },
+  {
+    "id": "dad_morning_breakfast",
+    "speaker": "dad",
+    "text": "Sneak and Morgana are getting breakfast, join us when you're ready!",
+    "note": "The second half, and the whole of the day's instruction: it says where the other two are and it says she may take as long as she likes getting there — there is no timer in this game and this is the sentence that promises it. He walks off to join them when it finishes. Matt's words, verbatim; the comma is mid-line and free."
+  },
+  {
     "id": "sneak_quest_offer",
     "speaker": "sneak",
     "text": "My spell book has a faerie spell! We need three magic stones.",
@@ -415,8 +457,8 @@
   {
     "id": "seraphina_recap_story",
     "speaker": "seraphina",
-    "text": "I read my little sister a whole story.",
-    "note": "A day the story was read cover to cover. 'My little sister' rather than her name: nobody in the game says 'Morgana' out loud, and bedtime is not where a name should be introduced — but the relation is a thing she already knows, and it says who was read to better than 'my friend' did (Matt, 2026-08-15). Sneak stays 'my friend' in seraphina_recap_errand, where there is no relation to name. Third in the recap's order — under the two bigger finished jobs and over the errand. See src/state/recap.ts."
+    "text": "I read my big sister a whole story.",
+    "note": "A day the story was read cover to cover. 'My big sister' rather than her name: nobody in the game says 'Morgana' out loud, and bedtime is not where a name should be introduced — but the relation is a thing she already knows, and it says who was read to better than 'my friend' did (Matt, 2026-08-15). Was 'my little sister' until 2026-08-16, when the canon changed: Morgana is the BIG sister and Sneak the BIG brother (per Julia, ratified by Matt). Third in the recap's order — under the two bigger finished jobs and over the errand. See src/state/recap.ts."
   },
   {
     "id": "seraphina_recap_bunnies",
@@ -433,8 +475,8 @@
   {
     "id": "seraphina_recap_errand",
     "speaker": "seraphina",
-    "text": "I helped my friend look for magic stones.",
-    "note": "A day she took the job and did not finish it. 'My friend' rather than his name: nobody in the game has ever said it out loud, and bedtime is not where a name should be introduced."
+    "text": "I helped my big brother look for magic stones.",
+    "note": "A day she took the job and did not finish it. 'My big brother' rather than his name: nobody in the game has ever said it out loud, and bedtime is not where a name should be introduced. Was 'my friend', which was the whole of what Sneak was until the canon changed on 2026-08-16 — he is her big brother now, and the recap is the one place the game says a relation out loud, so it says this one too. Its twin is seraphina_recap_story."
   },
   {
     "id": "seraphina_recap_stones",
@@ -447,13 +489,6 @@
     "speaker": "seraphina",
     "text": "I chopped a whole tree down with my axe.",
     "note": "A day in the wood. Last in the order, because felling one is a thing she can do all afternoon."
-  },
-  {
-    "id": "seraphina_morning",
-    "speaker": "seraphina",
-    "text": "Good morning! A brand new day!",
-    "say": "Good morning, a brand new day!",
-    "note": "seraphina_goodnight's bookend, and the first thing said on the far side of a night. Spoken with a comma where the text has a bang: a mid-line '!' buys nearly a second of a lit sentence with no word lit — the same fix seraphina_hello and seraphina_goodnight use. Said once, as the sunrise clears, in her own balloon and over nothing: the morning's quest offers are already back over their heads by then and she can walk away from it mid-sentence. See RoomScene.arrive and world/nightfall.ts."
   },
   {
     "id": "seraphina_goodnight",

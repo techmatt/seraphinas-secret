@@ -5,6 +5,7 @@ import {
   readHooks,
   standAt,
   standByProp,
+  stepOutside,
   tap,
   waitForVoice,
   walk,
@@ -40,8 +41,27 @@ const teleport = (page: Page, x: number, y: number) =>
 test('the world she wakes up in', async ({ page }) => {
   const { errors } = await bootGame(page);
 
+  // She wakes up indoors now, at her own bed, which is where every day in this
+  // game begins — the cold start and the morning after a night alike. The wake
+  // beat itself is `npc.spec`'s; what this one wants is the *seam*, because
+  // everything below it is a claim about a zone she now has to walk out of to
+  // reach, and her first step out of the front door is what scatters the three
+  // of them to their posts.
+  const woke = await readHooks(page);
+  expect(woke.room, 'the title screen opens onto her bedroom').toBe('house');
+  expect(woke.schedule, 'and on breakfast, which is where a day starts').toBe('breakfast');
+  expect(
+    Math.hypot(
+      woke.player.x - woke.interactables.find((p) => p.id === 'bed')!.x,
+      woke.player.y - woke.interactables.find((p) => p.id === 'bed')!.y,
+    ),
+    'standing at her own bed, within a couple of tiles of it',
+  ).toBeLessThan(woke.world.tile * 2.5);
+
+  expect(await stepOutside(page), 'and out the front door into the village').toBe('outside');
+
   const start = await readHooks(page);
-  expect(start.room, 'the title screen opens onto the exterior').toBe('outside');
+  expect(start.schedule, 'stepping outside is what ends the morning').toBe('scattered');
   expect(
     start.doorways.map((d) => d.to).sort(),
     'two ways out of the exterior: her own front door, and the cave in the cliff',
@@ -316,6 +336,9 @@ async function arrive(page: Page, from: string | null) {
  */
 test('a press to go in, a walk to come out, and the house in between', async ({ page }) => {
   const { errors } = await bootGame(page);
+  // Out first, because the day starts indoors now and the door is only half a
+  // door until it has been used in both directions.
+  expect(await stepOutside(page), 'she starts the day indoors and walks out').toBe('outside');
 
   const outside = await readHooks(page);
   const front = outside.doorways.find((d) => d.id === 'outside_to_house')!;
@@ -324,12 +347,12 @@ test('a press to go in, a walk to come out, and the house in between', async ({ 
     outside.interactables.map((i) => i.id),
     'and it takes its turn among the pokeable things',
   ).toContain('outside_to_house');
-  // The title screen puts her on her own doorstep, so the green dot is already
-  // showing over the door and the press needs no steering at all — which is also
-  // how a four-year-old is taught what the green button is for.
+  // Coming out of the house puts her on her own doorstep, so the green dot is
+  // already showing over the door and going back in needs no steering at all —
+  // which is also how a four-year-old is taught what the green button is for.
   expect(
     Math.hypot(front.x - outside.player.x, front.y - outside.player.y),
-    'she starts within reach of her own front door',
+    'she comes out within reach of her own front door',
   ).toBeLessThanOrEqual(outside.interactRadius);
 
   // Standing in the opening is not enough, and that is the point: a door she
@@ -415,6 +438,7 @@ test('a press to go in, a walk to come out, and the house in between', async ({ 
 // wood, which is what the toadstool needs, is a teleport now.
 test('the Mystic Woods can be reached on foot', { tag: '@slow' }, async ({ page }) => {
   const { errors } = await bootGame(page);
+  await stepOutside(page);
 
   const start = await readHooks(page);
   const gap = start.landmarks.find((m) => m.id === 'woods_gap')!;

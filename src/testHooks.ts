@@ -29,6 +29,12 @@ export interface NpcMarker extends Marker {
   facing: 'down' | 'up' | 'left' | 'right';
   /** Everything they can say, in the order repeated presses will say it. */
   lines: string[];
+  /**
+   * Whether this one potters about, which is true of the breakfast table and of
+   * nobody else. Worth asking because a person who moves is a person whose green
+   * dot, balloon anchor and thought bubble all have to keep up with them.
+   */
+  roams: boolean;
 }
 
 /**
@@ -275,6 +281,16 @@ export interface TestHooks {
    * needs: which way they are turned, and what they are going to say next.
    */
   npcs: NpcMarker[];
+  /**
+   * Which half of the day it is: everybody indoors at breakfast, or everybody
+   * out at their own post.
+   *
+   * The one thing about the schedule that is not visible in `npcs` — where
+   * people are standing says a great deal, but "the morning is over" is a fact
+   * about the day rather than about a zone, and it survives walking back inside.
+   * See `state/schedule.ts`.
+   */
+  schedule: 'breakfast' | 'scattered';
   /**
    * The four boxes and which one is lit. `slots` has a null for each empty box,
    * because an empty box is drawn and a test has to be able to see that.
@@ -536,6 +552,7 @@ export const hooks: TestHooks = {
   promptDot: false,
   trees: [],
   npcs: [],
+  schedule: 'breakfast',
   tools: { slots: [], held: 0, holding: null },
   giveTool: () => null,
   takeTool: () => false,

@@ -4,6 +4,7 @@ import {
   framesPass,
   readHooks,
   standNear,
+  stepOutside,
   tap,
   waitForVoice,
   walk,
@@ -43,13 +44,49 @@ const npc = (hooks: Snapshot, id: string) => {
  *
  * How she is *drawn* is asked first, folded in from `player.spec` (2026-08-15).
  * That was a page load of its own to hold four keys for a quarter of a second
- * each, and this is the boot that is already standing in the street she would
- * have walked down. It has to come first, before anything below teleports her:
- * "she idles the way the map spawns her" is a claim about the spawn.
+ * each, and this is the boot that is already standing where she wakes up. It has
+ * to come first, before anything below teleports her: "she idles the way the map
+ * spawns her" is a claim about the spawn.
+ *
+ * And since 2026-08-16 the boot lands *indoors*, at breakfast, so this test also
+ * carries the day's other half: her father at the bedside, the three of them
+ * round the kitchen table, and the step out of the front door that scatters them
+ * to the spots the rest of the test then presses. One boot, both states — the
+ * same reason everything else here is one boot.
  */
 test('people can be walked through, pressed, and answer over their own heads', async ({ page }) => {
   const { errors } = await bootGame(page);
   await waitForVoice(page);
+
+  // --- the wake beat: Dad, beside her bed ------------------------------------
+  const woke = await readHooks(page);
+  expect(woke.room, 'a new day begins in her own bedroom').toBe('house');
+  expect(woke.schedule, 'with breakfast still going on').toBe('breakfast');
+  expect(
+    woke.npcs.map((n) => n.id).sort(),
+    'and the whole family indoors, which is the whole of what breakfast means',
+  ).toEqual(['dad', 'morgana', 'sneak']);
+
+  const bedside = npc(woke, 'dad');
+  expect(
+    Math.hypot(bedside.x - woke.player.x, bedside.y - woke.player.y),
+    'her father is standing near enough her bed to be pressed without moving',
+  ).toBeLessThanOrEqual(woke.interactRadius);
+  expect(bedside.roams, 'and he stands still while he is greeting her').toBe(false);
+
+  // He says it himself, out of his own mouth, unasked. The one line in the game
+  // that speaks without a button behind it, apart from his call-in at dusk.
+  await page.waitForFunction(
+    () => {
+      const said = (window as unknown as { __seraphina: Hooks }).__seraphina.voice.lineId;
+      return said === 'dad_morning_hi' || said === 'dad_morning_breakfast';
+    },
+    undefined,
+    { timeout: 20_000 },
+  );
+  const greeting = await readHooks(page);
+  expect(greeting.voice.bubble.speaker, 'the balloon is his').toBe('dad');
+  expect(greeting.voice.words.length, 'with words to light up').toBeGreaterThan(0);
 
   // --- how she is drawn, and which way she faces ----------------------------
   const spawned = await readHooks(page);
@@ -60,9 +97,11 @@ test('people can be walked through, pressed, and answer over their own heads', a
   // when the pipeline has not run.
   expect(spawned.player.artLoaded, 'every layer of her sprite loaded').toBe(true);
 
-  // Standing still is an animation of its own, not a held frame.
-  expect(spawned.player.anim, 'she idles the way the map spawns her').toBe('idle-down');
-  expect(spawned.player.facing).toBe('down');
+  // Standing still is an animation of its own, not a held frame. Facing up,
+  // which is the way the bedside spawn turns her: towards the bed she has just
+  // got out of and the man standing beside it.
+  expect(spawned.player.anim, 'she idles the way the map spawns her').toBe('idle-up');
+  expect(spawned.player.facing).toBe('up');
 
   const down = await walkAndRead(page, 'ArrowDown', 250);
   expect(down.player.facing, 'down turns her towards the room').toBe('down');
@@ -98,12 +137,86 @@ test('people can be walked through, pressed, and answer over their own heads', a
   );
   expect(stoppedLeft.player.flipped).toBe(true);
 
-  // --- and then the people in it --------------------------------------------
+  // --- breakfast: he joins them, and the three of them potter ----------------
   //
+  // He leaves the bedside when he has finished saying good morning. Waited on
+  // rather than timed: what it takes is two spoken lines and a beat, and how long
+  // a clip is belongs to the recording rather than to this test.
+  await page.waitForFunction(
+    () => {
+      const dad = (window as unknown as { __seraphina: Hooks }).__seraphina.npcs.find(
+        (n) => n.id === 'dad',
+      );
+      return dad?.roams === true;
+    },
+    undefined,
+    { timeout: 30_000 },
+  );
+
+  const table = await readHooks(page);
+  const at = (id: string) => npc(table, id);
+  expect(
+    ['dad', 'morgana', 'sneak'].every((id) => at(id).roams),
+    'all three of them are milling about the kitchen, not standing to attention',
+  ).toBe(true);
+  // Apart, not in a heap. Three people on one tile is one green dot between
+  // them, and the whole point of the arrangement is that she can find each of
+  // them separately.
+  for (const [a, b] of [['dad', 'morgana'], ['dad', 'sneak'], ['morgana', 'sneak']] as const) {
+    expect(
+      Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y),
+      `${a} and ${b} are standing apart`,
+    ).toBeGreaterThan(table.world.tile * 1.5);
+  }
+  // Their breakfast lines, not their outdoor ones: what somebody says is a fact
+  // about where they are standing, and Dad is not outside his shed.
+  expect(at('dad').lines, 'his table line').toEqual(['dad_breakfast']);
+  expect(at('morgana').lines, 'hers').toEqual(['morgana_early', 'morgana_breakfast']);
+  expect(at('sneak').lines, 'his').toEqual(['sneak_allnight', 'sneak_hideout']);
+
+  // Somebody who potters still answers, and the balloon still lands on them —
+  // which is the one thing a moving speaker could break. Asked of Dad rather
+  // than of either of the other two, because both of theirs are pressed further
+  // down and an offer counter only ever goes forwards.
+  await standNear(page, 'dad', { y: 80 });
+  await tap(page, 'KeyZ');
+  const overBreakfast = await readHooks(page);
+  expect(overBreakfast.voice.bubble.speaker, 'his balloon, over him').toBe('dad');
+  expect(overBreakfast.voice.words.length, 'with words to light up').toBeGreaterThan(0);
+
+  // And he stands still for the length of it, which is the half that could
+  // break: the balloon is anchored where the speaker was when it went up, so
+  // somebody who wandered off mid-sentence would leave his own words behind. The
+  // balloon's own position is not the thing to measure — it is clamped to the
+  // camera's view and the kitchen is against the west edge of the house — so
+  // this asks him instead. See `Npc.hold`.
+  await framesPass(page, 20, 1400);
+  const held = await readHooks(page);
+  expect(
+    Math.hypot(
+      npc(held, 'dad').x - npc(overBreakfast, 'dad').x,
+      npc(held, 'dad').y - npc(overBreakfast, 'dad').y,
+    ),
+    'he stands still while he is talking to her',
+  ).toBeLessThan(4);
+
+  // --- and out into the village ----------------------------------------------
+  expect(await stepOutside(page), 'out the front door').toBe('outside');
+  const street = await readHooks(page);
+  expect(street.schedule, 'which is what ends the morning').toBe('scattered');
+  expect(
+    street.npcs.map((n) => n.id).sort(),
+    'and puts all three of them at their own posts',
+  ).toEqual(['dad', 'morgana', 'sneak']);
+  expect(
+    street.npcs.some((n) => n.roams),
+    'nobody potters once they are where they belong',
+  ).toBe(false);
+
   // No collision is deliberate: a four-year-old aiming a thumbstick pins herself
   // on anything that stands its ground, and being stuck behind her own sister is
   // a fail state with a friendly face on it.
-  const start = await readHooks(page);
+  const start = street;
   const morgana = npc(start, 'morgana');
   const { tile, cols, blocked } = start.world;
   expect(

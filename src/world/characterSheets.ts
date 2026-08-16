@@ -114,11 +114,16 @@ export interface CharacterSheet {
    * How big this character is drawn, as a fraction of everybody else. Absent is
    * full size.
    *
-   * The pack draws one body and the game scales it, which is the only way a
-   * little sister is little: there is no smaller sheet. The *product* of this
-   * and WORLD_SCALE has to be a whole number, for the same reason WORLD_SCALE is
-   * one — a fractional scale turns square pixels into uneven ones, and a
-   * four-year-old will not know why her sister looks smudged.
+   * The pack draws one child body and the game scales it, which is the only way
+   * anybody built out of it is a different size from anybody else. The *product*
+   * of this and WORLD_SCALE has to be a whole number, for the same reason
+   * WORLD_SCALE is one — a fractional scale turns square pixels into uneven
+   * ones, and a four-year-old will not know why her sister looks smudged.
+   *
+   * Nothing sets it today. Morgana did, at 0.75, for as long as she was the
+   * little sister; see her sheet for why the canon change took the number with
+   * it. Kept because "how big is this character drawn" is a real property of a
+   * sheet and the next one to need it will need it measured, not reinvented.
    */
   scale?: number;
 }
@@ -314,25 +319,24 @@ export const SNEAK: CharacterSheet = kid('sneak', {
 });
 
 /**
- * Morgana: the little sister, and little is the whole of it. There is no smaller
- * body in the pack, so she is the same one at three quarters — which is 3x
- * against everybody else's 4x, and so still a whole number of screen pixels per
- * pack pixel. Anything else would draw her out of a different, blurrier game.
+ * Morgana: the BIG sister (canon changed 2026-08-16 — she was the little one).
  *
- * Brown hair in a bun and an orange shirt: family enough to be a sister, unlike
- * enough that a four-year-old never has to look twice to tell which one she is
- * driving.
+ * She was drawn at three quarters, and that had to go with the relationship: a
+ * big sister drawn smaller than the four-year-old is a picture that argues with
+ * every line about her. Full size is the honest answer rather than a compromise
+ * — the pack has one child body, so the only two ways to say "bigger" are 1x and
+ * 1.25x, and 1.25 puts her at 65x90 screen pixels against Dad's 68x88, which
+ * reads as a second grown-up. What tells the two girls apart is what always did:
+ * brown hair in a bun and an orange shirt, family enough to be a sister and
+ * unlike enough that a four-year-old never has to look twice to tell which one
+ * she is driving.
  */
-export const MORGANA: CharacterSheet = kid(
-  'morgana',
-  {
-    hair: 'Hair_6/Hair_6_Brown',
-    shirt: 'Shirt_1_Orange',
-    legs: 'Pants_1_Brown',
-    feet: 'Shoes_1_Brown',
-  },
-  0.75,
-);
+export const MORGANA: CharacterSheet = kid('morgana', {
+  hair: 'Hair_6/Hair_6_Brown',
+  shirt: 'Shirt_1_Orange',
+  legs: 'Pants_1_Brown',
+  feet: 'Shoes_1_Brown',
+});
 
 /**
  * Dad: the one grown-up in the game, and the one character who is not the paper

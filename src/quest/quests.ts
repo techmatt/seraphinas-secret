@@ -25,9 +25,12 @@
  * now has all three clouds in the sky at once.
  *
  * **Three thought bubbles at once is on purpose** (claude.ai, 2026-08-13, and
- * one more of them since). Before anything is taken there is a boy on his
- * doorstep, a girl by the pond and a father by his shed, each with a cloud over
- * their head, and she can do any one of them. The engine's older comment worried
+ * one more of them since). Before anything is taken there are three clouds in
+ * the sky — over her big brother, her big sister and their father — and she can
+ * do any one of them. Where the three of them are standing under those clouds
+ * depends on the time of day: all round the kitchen table at breakfast, and out
+ * at the hideout, the pond and the shed once the morning has scattered them. See
+ * `src/state/schedule.ts`. The engine's older comment worried
  * that a second bubble is a choice she has to make; three people who each want
  * help, spread across a village she can only be in one part of, is not that kind
  * of choice — and the alternative was gating quests behind each other, which

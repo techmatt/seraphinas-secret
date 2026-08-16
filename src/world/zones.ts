@@ -19,8 +19,19 @@ export type ZoneId = 'outside' | 'house' | 'cave';
 
 export const ZONE_IDS: readonly ZoneId[] = ['outside', 'house', 'cave'];
 
-/** Where the title screen opens the door onto. */
-export const STARTING_ZONE: ZoneId = 'outside';
+/**
+ * Where the title screen opens the door onto.
+ *
+ * The house since 2026-08-16, and it used to be the street. Every day in this
+ * game now begins the same way — she is at her bed, her father is standing
+ * beside it saying good morning, and her brother and sister are getting
+ * breakfast in the kitchen — and "every day" has to include the first one, or a
+ * cold start is a different game from the morning after a night's sleep. See
+ * `SPAWNS.start` in `content/world/house/shell.ts`, which is the bedside spot
+ * this opens on, and `src/state/schedule.ts` for what the rest of the house is
+ * doing while it happens.
+ */
+export const STARTING_ZONE: ZoneId = 'house';
 
 export function isZoneId(id: string): id is ZoneId {
   return (ZONE_IDS as readonly string[]).includes(id);

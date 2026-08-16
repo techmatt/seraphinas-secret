@@ -6,6 +6,7 @@ import {
   standByProp,
   standNear,
   standOnTile,
+  stepOutside,
   tap,
   waitForQuiet,
   waitForVoice,
@@ -92,6 +93,7 @@ test('storytime: a book off the shelf, and four pages read aloud on the rug', as
 }) => {
   const { errors } = await bootGame(page);
   await waitForVoice(page);
+  await stepOutside(page);
 
   const morning = await readHooks(page);
   expect(morning.quest.offers.sort(), 'three people with something to ask').toEqual([
