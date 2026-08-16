@@ -190,10 +190,13 @@ missing. That is the only case in which a report is ever written into the repo.
 ### The two test suites
 
 `npm test` is the **fast suite**: thirteen tests, everything that fails when the
-code is wrong. Around five and a half minutes, most of it the four quest
-end-to-ends — which between them are 3.8 of those minutes, and the bunny one runs
+code is wrong. Around six and a half minutes, most of it the four quest
+end-to-ends — which between them are 4.0 of those minutes, and the bunny one runs
 at 1.4 min against its own 180 s exception; everything else lives under the 150 s
-cap. This is what to run while working, and what has to be green before a commit.
+cap. It went up about a minute on 2026-08-16, when the day started opening in her
+bedroom: nine of the thirteen now walk out of the front door before they can ask
+their question, which is a doorway transition apiece and is also the thing that
+ends breakfast — see `stepOutside` in the harness. This is what to run while working, and what has to be green before a commit.
 
 The tests are deliberately few and long. Page startup is the dominant cost in
 this suite, so a test is one boot with every question that zone can answer asked
@@ -201,7 +204,7 @@ inside it, rather than one boot per question — and anything the test is not
 actually about is teleported to rather than walked to. When adding a claim, look
 for the test that already boots where it belongs before writing a new one.
 
-`npm run test:slow` is the four tests tagged `@slow`, about 1.3 minutes:
+`npm run test:slow` is the four tests tagged `@slow`, about 1.4 minutes:
 
 - `landmarks.spec` — all three tours: the exterior, the cave and the house.
   Twenty-eight framings, seven assertions. They exist to regenerate
