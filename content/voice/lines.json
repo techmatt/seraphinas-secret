@@ -75,9 +75,8 @@
   {
     "id": "sneak_secrets",
     "speaker": "sneak",
-    "text": "Shhh! This book is full of secrets.",
-    "say": "Shhh, this book is full of secrets.",
-    "note": "Comma, not a bang: edge-tts puts a full second of silence after a mid-line '!', which on screen is a second with no word lit. Same fix as seraphina_hello."
+    "text": "This book is full of secrets!",
+    "note": "Was 'Shhh! This book is full of secrets.' — Firefly's Erin voice said nothing at all where the 'Shhh!' was, pure digital silence, so the word could never be highlighted. Dropped rather than re-recorded: an interjection is a pronunciation risk and no line carries one at this stage (Matt, 2026-08-15). Dropping the mid-line stop also retires the say/text split that was there to keep edge-tts from pausing a full second on it."
   },
   {
     "id": "morgana_play",

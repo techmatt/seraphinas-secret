@@ -92,6 +92,15 @@ mouth — is voiced as the `seraphina` speaker, first person where it reads
 naturally (Matt, 2026-08-12). Borrowing another speaker's clip for the world's
 own voice is a bug. Lines a character genuinely says stay theirs.
 
+### No interjections or sound-effect words in dialog
+
+No "Shhh", no "Ooooh", no "Zzz" — a token that is a pronunciation risk rather
+than a word stays out of the script at this stage (Matt, 2026-08-15). Firefly
+skipped `sneak_secrets`' leading "Shhh!" in silence, which leaves a word on
+screen that can never be highlighted, and a voice that will not say a word is
+not something the pipeline can detect before the recording comes back. They get
+added back later, one at a time, once a voice is proven to speak them.
+
 ### No fail states
 
 A game-design rule: no timers, no death, no lives, no wrong-answer buzzers, no
