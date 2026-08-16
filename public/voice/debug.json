@@ -4,9 +4,9 @@
   "reviewScore": 0.4,
   "totals": {
     "lines": 76,
-    "recorded": 76,
+    "recorded": 75,
     "simulated": 0,
-    "stale": 0
+    "stale": 1
   },
   "groups": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "key": "sneak/sneak",
-      "recorded": 17,
+      "recorded": 16,
       "simulated": 0,
       "total": 17
     }
@@ -48,12 +48,12 @@
     },
     {
       "name": "morgana",
-      "ingested": "2026-08-15",
+      "ingested": "2026-08-16",
       "lines": 13
     },
     {
       "name": "seraphina",
-      "ingested": "2026-08-15",
+      "ingested": "2026-08-16",
       "lines": 30
     },
     {
@@ -76,7 +76,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.9604
+      "seconds": 1.055
     },
     {
       "id": "seraphina_secret",
@@ -96,7 +96,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 1.29
+      "seconds": 1.79
     },
     {
       "id": "seraphina_toadstool",
@@ -114,7 +114,7 @@
           "index": 0
         }
       ],
-      "seconds": 2.3905
+      "seconds": 1.405
     },
     {
       "id": "seraphina_well",
@@ -124,7 +124,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 1.0461
+      "seconds": 1.0725
     },
     {
       "id": "dad_bedtime",
@@ -144,7 +144,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.9542
+      "seconds": 1
     },
     {
       "id": "seraphina_book",
@@ -154,7 +154,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.8922
+      "seconds": 0.9525
     },
     {
       "id": "seraphina_again",
@@ -164,7 +164,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.7152
+      "seconds": 0.72
     },
     {
       "id": "seraphina_wardrobe",
@@ -200,19 +200,13 @@
       "id": "sneak_secrets",
       "speaker": "sneak",
       "profile": "sneak",
-      "provider": "firefly",
+      "provider": "edge-tts",
       "batch": "sneak",
       "flags": [
-        "low-confidence"
+        "stale"
       ],
-      "low": [
-        {
-          "word": "Shhh!",
-          "score": 0.0001,
-          "index": 0
-        }
-      ],
-      "seconds": 1.8828
+      "low": [],
+      "seconds": 2.033
     },
     {
       "id": "morgana_play",
@@ -222,7 +216,7 @@
       "batch": "morgana",
       "flags": [],
       "low": [],
-      "seconds": 1.1805
+      "seconds": 1.625
     },
     {
       "id": "morgana_pebble",
@@ -240,7 +234,7 @@
           "index": 0
         }
       ],
-      "seconds": 2.0613
+      "seconds": 1.395
     },
     {
       "id": "dad_helper",
@@ -336,7 +330,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.3848
+      "seconds": 0.44
     },
     {
       "id": "seraphina_hammer",
@@ -346,7 +340,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.3776
+      "seconds": 0.395
     },
     {
       "id": "seraphina_malachite",
@@ -366,7 +360,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.4307
+      "seconds": 0.5125
     },
     {
       "id": "seraphina_sapphire",
@@ -376,7 +370,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.5284
+      "seconds": 0.57
     },
     {
       "id": "seraphina_need_axe",
@@ -396,7 +390,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.7967
+      "seconds": 0.8175
     },
     {
       "id": "sneak_cave_greet",
@@ -486,7 +480,7 @@
       "batch": "morgana",
       "flags": [],
       "low": [],
-      "seconds": 0.6016
+      "seconds": 0.65
     },
     {
       "id": "sneak_thanks",
@@ -622,7 +616,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.3094
+      "seconds": 0.365
     },
     {
       "id": "seraphina_carrot",
@@ -632,7 +626,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 0.3647
+      "seconds": 0.415
     },
     {
       "id": "seraphina_one_bunny",
@@ -642,7 +636,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 1.4154
+      "seconds": 1.48
     },
     {
       "id": "seraphina_need_carrot",
@@ -662,7 +656,7 @@
       "batch": "morgana",
       "flags": [],
       "low": [],
-      "seconds": 1.0972
+      "seconds": 1.105
     },
     {
       "id": "morgana_story_book",
@@ -690,7 +684,7 @@
       "batch": "morgana",
       "flags": [],
       "low": [],
-      "seconds": 1.1961
+      "seconds": 1.3375
     },
     {
       "id": "morgana_story_read",
@@ -710,7 +704,7 @@
       "batch": "morgana",
       "flags": [],
       "low": [],
-      "seconds": 0.9951
+      "seconds": 1.1
     },
     {
       "id": "morgana_book_dragon",
@@ -720,7 +714,7 @@
       "batch": "morgana",
       "flags": [],
       "low": [],
-      "seconds": 0.873
+      "seconds": 0.9425
     },
     {
       "id": "morgana_book_sparkles",
@@ -730,7 +724,7 @@
       "batch": "morgana",
       "flags": [],
       "low": [],
-      "seconds": 1.1411
+      "seconds": 1.15
     },
     {
       "id": "morgana_book_best",
@@ -828,7 +822,7 @@
           "index": 5
         }
       ],
-      "seconds": 1.8372
+      "seconds": 1.885
     },
     {
       "id": "seraphina_recap_bunnies",
@@ -848,7 +842,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 2.3842
+      "seconds": 2.45
     },
     {
       "id": "seraphina_recap_errand",
@@ -858,7 +852,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 2.1479
+      "seconds": 2.1625
     },
     {
       "id": "seraphina_recap_stones",
@@ -868,7 +862,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 2.0239
+      "seconds": 2.1425
     },
     {
       "id": "seraphina_recap_trees",
@@ -878,7 +872,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 2.0075
+      "seconds": 2.095
     },
     {
       "id": "seraphina_morning",
@@ -888,7 +882,7 @@
       "batch": "seraphina",
       "flags": [],
       "low": [],
-      "seconds": 1.5133
+      "seconds": 1.56
     },
     {
       "id": "seraphina_goodnight",

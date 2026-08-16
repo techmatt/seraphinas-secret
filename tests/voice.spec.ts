@@ -21,6 +21,25 @@ const manifest = JSON.parse(
   readFileSync(path.join('public', 'voice', 'manifest.json'), 'utf8'),
 ) as { version: number; provider: string; lines: ManifestLine[] };
 
+/**
+ * The shortest a word's highlight may be, per letter in it, and the most that
+ * ever adds up to. A word takes time in proportion to the sounds in it, so one
+ * flat number cannot both clear a line-leading "I" and catch a five-letter word
+ * squeezed to nothing — which is the failure being guarded against: a cut that
+ * lands inside an utterance leaves the word it cut through with a sliver of a
+ * span, and the game highlights it for a frame and moves on.
+ *
+ * Measured over all 450 words of the recorded script: the shortest legitimate
+ * one-letter word is 19 ms, two-letter 60 ms, three-letter 54 ms, and nothing
+ * of five letters or more is under 107 ms. Every one of those clears this by
+ * half again or better, while both of Firefly's known bad spans — "fire!" at
+ * 18 ms from a mis-cut, "Shhh!" at 2 ms from a word the voice never said —
+ * fail it. Duration only: a real short word like "go!" scores badly with the
+ * aligner but is never actually brief.
+ */
+const MIN_SECONDS_PER_LETTER = 0.012;
+const MIN_SECONDS_CAP = 0.06;
+
 /** The line the yard's star speaks; see the `star` prop in world/rooms.ts. */
 const STONE_LINE = 'seraphina_secret';
 
@@ -52,11 +71,16 @@ test('the manifest has a timed word for every word that will be shown', () => {
       previous = word.start;
     }
 
-    // Every speakable word gets real time; only bare punctuation may be empty.
+    // Every speakable word gets long enough to be said in; only bare
+    // punctuation may be empty.
     for (const word of entry!.words) {
-      if (/[\p{L}\p{N}]/u.test(word.word)) {
-        expect(word.end, `${line.id} "${word.word}" has a duration`).toBeGreaterThan(word.start);
-      }
+      const letters = word.word.replace(/[^\p{L}\p{N}]/gu, '').length;
+      if (letters === 0) continue;
+      const least = Math.min(letters * MIN_SECONDS_PER_LETTER, MIN_SECONDS_CAP);
+      expect(
+        Number((word.end - word.start).toFixed(4)),
+        `${line.id} "${word.word}" is spoken for long enough to say it`,
+      ).toBeGreaterThanOrEqual(least);
     }
   }
 });

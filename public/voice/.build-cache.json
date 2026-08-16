@@ -1,6 +1,6 @@
 {
   "seraphina_hello": {
-    "hash": "613ab9f0fb34928d",
+    "hash": "96b350acd15ca494",
     "entry": {
       "id": "seraphina_hello",
       "speaker": "seraphina",
@@ -20,14 +20,14 @@
         {
           "word": "play!",
           "start": 0.5802,
-          "end": 0.9604
+          "end": 1.055
         }
       ],
-      "duration": 0.9604
+      "duration": 1.055
     }
   },
   "seraphina_secret": {
-    "hash": "513c52267bae313f",
+    "hash": "edfcb7e6c6936259",
     "entry": {
       "id": "seraphina_secret",
       "speaker": "seraphina",
@@ -89,7 +89,7 @@
     }
   },
   "seraphina_campfire": {
-    "hash": "be4ef0e98001d85a",
+    "hash": "b34288c29726617d",
     "entry": {
       "id": "seraphina_campfire",
       "speaker": "seraphina",
@@ -99,7 +99,7 @@
         {
           "word": "Ooh,",
           "start": 0.04,
-          "end": 0.2316
+          "end": 0.4168
         },
         {
           "word": "a",
@@ -119,14 +119,14 @@
         {
           "word": "fire!",
           "start": 1.2721,
-          "end": 1.29
+          "end": 1.79
         }
       ],
-      "duration": 1.29
+      "duration": 1.79
     }
   },
   "seraphina_toadstool": {
-    "hash": "b66602f11d24eedd",
+    "hash": "9c36302b85cd2b20",
     "entry": {
       "id": "seraphina_toadstool",
       "speaker": "seraphina",
@@ -135,30 +135,30 @@
       "words": [
         {
           "word": "A",
-          "start": 0.3497,
-          "end": 0.4498
+          "start": 0.04,
+          "end": 0.0676
         },
         {
           "word": "funny",
-          "start": 1.1151,
-          "end": 1.4702
+          "start": 0.0676,
+          "end": 0.4227
         },
         {
           "word": "little",
-          "start": 1.4702,
-          "end": 1.7303
+          "start": 0.4227,
+          "end": 0.6828
         },
         {
           "word": "toadstool!",
-          "start": 1.7303,
-          "end": 2.3905
+          "start": 0.6828,
+          "end": 1.405
         }
       ],
-      "duration": 2.3905
+      "duration": 1.405
     }
   },
   "seraphina_well": {
-    "hash": "1652489e8b983057",
+    "hash": "4d35868cafaf4b90",
     "entry": {
       "id": "seraphina_well",
       "speaker": "seraphina",
@@ -183,10 +183,10 @@
         {
           "word": "sparkle?",
           "start": 0.586,
-          "end": 1.0461
+          "end": 1.0725
         }
       ],
-      "duration": 1.0461
+      "duration": 1.0725
     }
   },
   "dad_bedtime": {
@@ -222,7 +222,7 @@
     }
   },
   "seraphina_apple": {
-    "hash": "18e02310db8f2bb1",
+    "hash": "169ac1d7249ef3ea",
     "entry": {
       "id": "seraphina_apple",
       "speaker": "seraphina",
@@ -257,14 +257,14 @@
         {
           "word": "apple!",
           "start": 0.5391,
-          "end": 0.9542
+          "end": 1
         }
       ],
-      "duration": 0.9542
+      "duration": 1
     }
   },
   "seraphina_book": {
-    "hash": "d866c4a562f3837a",
+    "hash": "e5ab4827b883fac2",
     "entry": {
       "id": "seraphina_book",
       "speaker": "seraphina",
@@ -299,14 +299,14 @@
         {
           "word": "book!",
           "start": 0.6121,
-          "end": 0.8922
+          "end": 0.9525
         }
       ],
-      "duration": 0.8922
+      "duration": 0.9525
     }
   },
   "seraphina_again": {
-    "hash": "b5bea53f2691f05e",
+    "hash": "8a1f0aadcb544c06",
     "entry": {
       "id": "seraphina_again",
       "speaker": "seraphina",
@@ -316,19 +316,19 @@
         {
           "word": "Again!",
           "start": 0.04,
-          "end": 0.335
+          "end": 0.3401
         },
         {
           "word": "Again!",
           "start": 0.3401,
-          "end": 0.7152
+          "end": 0.72
         }
       ],
-      "duration": 0.7152
+      "duration": 0.72
     }
   },
   "seraphina_wardrobe": {
-    "hash": "a7d258aa93d8b41d",
+    "hash": "008a310fc92b1404",
     "entry": {
       "id": "seraphina_wardrobe",
       "speaker": "seraphina",
@@ -370,7 +370,7 @@
     }
   },
   "seraphina_bed": {
-    "hash": "6cb2cfe3b8bad937",
+    "hash": "fe741c1497d8520c",
     "entry": {
       "id": "seraphina_bed",
       "speaker": "seraphina",
@@ -380,7 +380,7 @@
         {
           "word": "My",
           "start": 0.0475,
-          "end": 0.1239
+          "end": 0.1289
         },
         {
           "word": "cozy",
@@ -484,54 +484,49 @@
     }
   },
   "sneak_secrets": {
-    "hash": "2d6843f0946e7be3",
+    "hash": "68c9c3eddaa310aa",
     "entry": {
       "id": "sneak_secrets",
       "speaker": "sneak",
-      "text": "Shhh! This book is full of secrets.",
+      "text": "This book is full of secrets!",
       "audio": "voice/sneak_secrets.mp3",
       "words": [
         {
-          "word": "Shhh!",
-          "start": 0.04,
-          "end": 0.0418
-        },
-        {
           "word": "This",
-          "start": 0.1469,
-          "end": 0.402
+          "start": 0.098,
+          "end": 0.362
         },
         {
           "word": "book",
-          "start": 0.402,
-          "end": 0.6621
+          "start": 0.375,
+          "end": 0.651
         },
         {
           "word": "is",
-          "start": 0.6672,
-          "end": 0.8622
+          "start": 0.663,
+          "end": 0.843
         },
         {
           "word": "full",
-          "start": 0.8873,
-          "end": 1.1824
+          "start": 0.855,
+          "end": 1.132
         },
         {
           "word": "of",
-          "start": 1.1824,
-          "end": 1.3425
+          "start": 1.144,
+          "end": 1.264
         },
         {
-          "word": "secrets.",
-          "start": 1.3425,
-          "end": 1.8828
+          "word": "secrets!",
+          "start": 1.276,
+          "end": 2.033
         }
       ],
-      "duration": 1.8828
+      "duration": 2.033
     }
   },
   "morgana_play": {
-    "hash": "32829114dfc22d41",
+    "hash": "1f37034ed849a7e0",
     "entry": {
       "id": "morgana_play",
       "speaker": "morgana",
@@ -556,14 +551,14 @@
         {
           "word": "play?",
           "start": 1.1805,
-          "end": 1.1805
+          "end": 1.625
         }
       ],
-      "duration": 1.1805
+      "duration": 1.625
     }
   },
   "morgana_pebble": {
-    "hash": "46a50d6c5b4fd8e4",
+    "hash": "b363e7ca09746898",
     "entry": {
       "id": "morgana_pebble",
       "speaker": "morgana",
@@ -572,31 +567,31 @@
       "words": [
         {
           "word": "I",
-          "start": 0.2406,
-          "end": 0.3606
+          "start": 0.04,
+          "end": 0.1209
         },
         {
           "word": "found",
-          "start": 0.8859,
-          "end": 1.181
+          "start": 0.1209,
+          "end": 0.416
         },
         {
           "word": "a",
-          "start": 1.181,
-          "end": 1.281
+          "start": 0.416,
+          "end": 0.516
         },
         {
           "word": "shiny",
-          "start": 1.281,
-          "end": 1.6412
+          "start": 0.516,
+          "end": 0.8762
         },
         {
           "word": "pebble!",
-          "start": 1.6412,
-          "end": 2.0613
+          "start": 0.8762,
+          "end": 1.395
         }
       ],
-      "duration": 2.0613
+      "duration": 1.395
     }
   },
   "dad_helper": {
@@ -989,7 +984,7 @@
     }
   },
   "seraphina_axe": {
-    "hash": "8cf06790c2a99e9c",
+    "hash": "c2753178a262fa7e",
     "entry": {
       "id": "seraphina_axe",
       "speaker": "seraphina",
@@ -998,15 +993,15 @@
       "words": [
         {
           "word": "Axe!",
-          "start": 0.0897,
-          "end": 0.3848
+          "start": 0.04,
+          "end": 0.44
         }
       ],
-      "duration": 0.3848
+      "duration": 0.44
     }
   },
   "seraphina_hammer": {
-    "hash": "72f7e05eb7537d9c",
+    "hash": "8756b241df7694d4",
     "entry": {
       "id": "seraphina_hammer",
       "speaker": "seraphina",
@@ -1016,14 +1011,14 @@
         {
           "word": "Hammer!",
           "start": 0.04,
-          "end": 0.3776
+          "end": 0.395
         }
       ],
-      "duration": 0.3776
+      "duration": 0.395
     }
   },
   "seraphina_malachite": {
-    "hash": "1ce8d4512c340b9e",
+    "hash": "4e216f9236b76118",
     "entry": {
       "id": "seraphina_malachite",
       "speaker": "seraphina",
@@ -1040,7 +1035,7 @@
     }
   },
   "seraphina_ruby": {
-    "hash": "7c2f9d450177bba9",
+    "hash": "5b1960cf1137eb71",
     "entry": {
       "id": "seraphina_ruby",
       "speaker": "seraphina",
@@ -1050,14 +1045,14 @@
         {
           "word": "Ruby!",
           "start": 0.0475,
-          "end": 0.4307
+          "end": 0.5125
         }
       ],
-      "duration": 0.4307
+      "duration": 0.5125
     }
   },
   "seraphina_sapphire": {
-    "hash": "3567e6f4dfb992a2",
+    "hash": "5f2429f6faeb0fbb",
     "entry": {
       "id": "seraphina_sapphire",
       "speaker": "seraphina",
@@ -1067,14 +1062,14 @@
         {
           "word": "Sapphire!",
           "start": 0.04,
-          "end": 0.5284
+          "end": 0.57
         }
       ],
-      "duration": 0.5284
+      "duration": 0.57
     }
   },
   "seraphina_need_axe": {
-    "hash": "eda17f9f12214ade",
+    "hash": "92d14090829bbf67",
     "entry": {
       "id": "seraphina_need_axe",
       "speaker": "seraphina",
@@ -1106,7 +1101,7 @@
     }
   },
   "seraphina_need_hammer": {
-    "hash": "bd1bbc7431d8189e",
+    "hash": "5a7ffcfdc479aaa2",
     "entry": {
       "id": "seraphina_need_hammer",
       "speaker": "seraphina",
@@ -1131,10 +1126,10 @@
         {
           "word": "hammer!",
           "start": 0.4165,
-          "end": 0.7967
+          "end": 0.8175
         }
       ],
-      "duration": 0.7967
+      "duration": 0.8175
     }
   },
   "sneak_cave_greet": {
@@ -1404,7 +1399,7 @@
     }
   },
   "morgana_pretty": {
-    "hash": "da07f0aeca08baf2",
+    "hash": "16fbdb5c265f6f98",
     "entry": {
       "id": "morgana_pretty",
       "speaker": "morgana",
@@ -1414,15 +1409,15 @@
         {
           "word": "So",
           "start": 0.04,
-          "end": 0.2215
+          "end": 0.2265
         },
         {
           "word": "pretty!",
           "start": 0.2265,
-          "end": 0.6016
+          "end": 0.65
         }
       ],
-      "duration": 0.6016
+      "duration": 0.65
     }
   },
   "sneak_thanks": {
@@ -1978,7 +1973,7 @@
     }
   },
   "seraphina_bunny": {
-    "hash": "bad921709614200f",
+    "hash": "97f9b97fd9665aab",
     "entry": {
       "id": "seraphina_bunny",
       "speaker": "seraphina",
@@ -1988,14 +1983,14 @@
         {
           "word": "Bunny!",
           "start": 0.04,
-          "end": 0.3094
+          "end": 0.365
         }
       ],
-      "duration": 0.3094
+      "duration": 0.365
     }
   },
   "seraphina_carrot": {
-    "hash": "67f51655a8a4307d",
+    "hash": "233ab9d367e2c748",
     "entry": {
       "id": "seraphina_carrot",
       "speaker": "seraphina",
@@ -2005,14 +2000,14 @@
         {
           "word": "Carrot!",
           "start": 0.04,
-          "end": 0.3647
+          "end": 0.415
         }
       ],
-      "duration": 0.3647
+      "duration": 0.415
     }
   },
   "seraphina_one_bunny": {
-    "hash": "4de52c78d4c008d3",
+    "hash": "b9e594d841d0f934",
     "entry": {
       "id": "seraphina_one_bunny",
       "speaker": "seraphina",
@@ -2047,14 +2042,14 @@
         {
           "word": "silly!",
           "start": 0.9603,
-          "end": 1.4154
+          "end": 1.48
         }
       ],
-      "duration": 1.4154
+      "duration": 1.48
     }
   },
   "seraphina_need_carrot": {
-    "hash": "42665a00823a2cf1",
+    "hash": "24e5be98be463f05",
     "entry": {
       "id": "seraphina_need_carrot",
       "speaker": "seraphina",
@@ -2091,7 +2086,7 @@
     }
   },
   "morgana_story_offer": {
-    "hash": "fbb46658773ce91e",
+    "hash": "b199b34401a4db3c",
     "entry": {
       "id": "morgana_story_offer",
       "speaker": "morgana",
@@ -2126,14 +2121,14 @@
         {
           "word": "story?",
           "start": 0.677,
-          "end": 1.0972
+          "end": 1.105
         }
       ],
-      "duration": 1.0972
+      "duration": 1.105
     }
   },
   "morgana_story_book": {
-    "hash": "709c7a1a060dc7d1",
+    "hash": "bec489a291fc72cb",
     "entry": {
       "id": "morgana_story_book",
       "speaker": "morgana",
@@ -2180,7 +2175,7 @@
     }
   },
   "morgana_story_come": {
-    "hash": "df28529898bc6e61",
+    "hash": "c1dc048e48b49d87",
     "entry": {
       "id": "morgana_story_come",
       "speaker": "morgana",
@@ -2225,14 +2220,14 @@
         {
           "word": "me!",
           "start": 1.036,
-          "end": 1.1961
+          "end": 1.3375
         }
       ],
-      "duration": 1.1961
+      "duration": 1.3375
     }
   },
   "morgana_story_read": {
-    "hash": "5a6cfbb0edf2a97a",
+    "hash": "a3a29bf5c71f543f",
     "entry": {
       "id": "morgana_story_read",
       "speaker": "morgana",
@@ -2284,7 +2279,7 @@
     }
   },
   "morgana_book_moon": {
-    "hash": "3c8891f2d85cabe2",
+    "hash": "742f08267e77ad37",
     "entry": {
       "id": "morgana_book_moon",
       "speaker": "morgana",
@@ -2319,14 +2314,14 @@
         {
           "word": "moon!",
           "start": 0.715,
-          "end": 0.9951
+          "end": 1.1
         }
       ],
-      "duration": 0.9951
+      "duration": 1.1
     }
   },
   "morgana_book_dragon": {
-    "hash": "62a4f74c2c60903a",
+    "hash": "87144136b5e08469",
     "entry": {
       "id": "morgana_book_dragon",
       "speaker": "morgana",
@@ -2346,14 +2341,14 @@
         {
           "word": "dragon!",
           "start": 0.4129,
-          "end": 0.873
+          "end": 0.9425
         }
       ],
-      "duration": 0.873
+      "duration": 0.9425
     }
   },
   "morgana_book_sparkles": {
-    "hash": "1ad2f670eb002d51",
+    "hash": "51ef0d03a0181dfb",
     "entry": {
       "id": "morgana_book_sparkles",
       "speaker": "morgana",
@@ -2368,14 +2363,14 @@
         {
           "word": "everywhere!",
           "start": 0.5809,
-          "end": 1.1411
+          "end": 1.15
         }
       ],
-      "duration": 1.1411
+      "duration": 1.15
     }
   },
   "morgana_book_best": {
-    "hash": "933571f976f6e57c",
+    "hash": "f826665873677227",
     "entry": {
       "id": "morgana_book_best",
       "speaker": "morgana",
@@ -2432,7 +2427,7 @@
     }
   },
   "morgana_story_hug": {
-    "hash": "7ddbdfe5360d0b86",
+    "hash": "26f888e7417e94e7",
     "entry": {
       "id": "morgana_story_hug",
       "speaker": "morgana",
@@ -2474,7 +2469,7 @@
     }
   },
   "morgana_story_coin": {
-    "hash": "f1ea85b9218c6a3e",
+    "hash": "96c95c8da63366a8",
     "entry": {
       "id": "morgana_story_coin",
       "speaker": "morgana",
@@ -2536,7 +2531,7 @@
     }
   },
   "seraphina_storybook": {
-    "hash": "9990b62b03deb128",
+    "hash": "ff1c975147ac0c9c",
     "entry": {
       "id": "seraphina_storybook",
       "speaker": "seraphina",
@@ -2756,7 +2751,7 @@
     }
   },
   "seraphina_recap_story": {
-    "hash": "da2e4ab33b1d99b1",
+    "hash": "9cdfd77950c633c8",
     "entry": {
       "id": "seraphina_recap_story",
       "speaker": "seraphina",
@@ -2801,14 +2796,14 @@
         {
           "word": "story.",
           "start": 1.417,
-          "end": 1.8372
+          "end": 1.885
         }
       ],
-      "duration": 1.8372
+      "duration": 1.885
     }
   },
   "seraphina_recap_bunnies": {
-    "hash": "32c9fd3079ae1b63",
+    "hash": "6ba9c2c46915d8cb",
     "entry": {
       "id": "seraphina_recap_bunnies",
       "speaker": "seraphina",
@@ -2865,7 +2860,7 @@
     }
   },
   "seraphina_recap_faeries": {
-    "hash": "48803d88a3dbcf5d",
+    "hash": "e6af33b4974b93b9",
     "entry": {
       "id": "seraphina_recap_faeries",
       "speaker": "seraphina",
@@ -2910,14 +2905,14 @@
         {
           "word": "fire.",
           "start": 1.9641,
-          "end": 2.3842
+          "end": 2.45
         }
       ],
-      "duration": 2.3842
+      "duration": 2.45
     }
   },
   "seraphina_recap_errand": {
-    "hash": "c946e6a7dadac24c",
+    "hash": "471cda6f2dfdeabe",
     "entry": {
       "id": "seraphina_recap_errand",
       "speaker": "seraphina",
@@ -2962,14 +2957,14 @@
         {
           "word": "stones.",
           "start": 1.7077,
-          "end": 2.1479
+          "end": 2.1625
         }
       ],
-      "duration": 2.1479
+      "duration": 2.1625
     }
   },
   "seraphina_recap_stones": {
-    "hash": "f2f7d5bdf5b0721b",
+    "hash": "33a7f228a8f73dc9",
     "entry": {
       "id": "seraphina_recap_stones",
       "speaker": "seraphina",
@@ -3009,14 +3004,14 @@
         {
           "word": "open.",
           "start": 1.6488,
-          "end": 2.0239
+          "end": 2.1425
         }
       ],
-      "duration": 2.0239
+      "duration": 2.1425
     }
   },
   "seraphina_recap_trees": {
-    "hash": "793c2bc4757d8e32",
+    "hash": "e0a038312c6d24c1",
     "entry": {
       "id": "seraphina_recap_trees",
       "speaker": "seraphina",
@@ -3026,7 +3021,7 @@
         {
           "word": "I",
           "start": 0.04,
-          "end": 0.1067
+          "end": 0.1118
         },
         {
           "word": "chopped",
@@ -3066,14 +3061,14 @@
         {
           "word": "axe.",
           "start": 1.6924,
-          "end": 2.0075
+          "end": 2.095
         }
       ],
-      "duration": 2.0075
+      "duration": 2.095
     }
   },
   "seraphina_morning": {
-    "hash": "73387fd479ebc357",
+    "hash": "cf1c18bd748b2b81",
     "entry": {
       "id": "seraphina_morning",
       "speaker": "seraphina",
@@ -3108,14 +3103,14 @@
         {
           "word": "day!",
           "start": 1.1932,
-          "end": 1.5133
+          "end": 1.56
         }
       ],
-      "duration": 1.5133
+      "duration": 1.56
     }
   },
   "seraphina_goodnight": {
-    "hash": "4c8b9eab4f20dade",
+    "hash": "021432a07cfca16e",
     "entry": {
       "id": "seraphina_goodnight",
       "speaker": "seraphina",

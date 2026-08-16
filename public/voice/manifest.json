@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "provider": "firefly",
+  "provider": "firefly+edge-tts",
   "lines": [
     {
       "id": "seraphina_hello",
@@ -21,10 +21,10 @@
         {
           "word": "play!",
           "start": 0.5802,
-          "end": 0.9604
+          "end": 1.055
         }
       ],
-      "duration": 0.9604
+      "duration": 1.055
     },
     {
       "id": "seraphina_secret",
@@ -94,7 +94,7 @@
         {
           "word": "Ooh,",
           "start": 0.04,
-          "end": 0.2316
+          "end": 0.4168
         },
         {
           "word": "a",
@@ -114,10 +114,10 @@
         {
           "word": "fire!",
           "start": 1.2721,
-          "end": 1.29
+          "end": 1.79
         }
       ],
-      "duration": 1.29
+      "duration": 1.79
     },
     {
       "id": "seraphina_toadstool",
@@ -127,26 +127,26 @@
       "words": [
         {
           "word": "A",
-          "start": 0.3497,
-          "end": 0.4498
+          "start": 0.04,
+          "end": 0.0676
         },
         {
           "word": "funny",
-          "start": 1.1151,
-          "end": 1.4702
+          "start": 0.0676,
+          "end": 0.4227
         },
         {
           "word": "little",
-          "start": 1.4702,
-          "end": 1.7303
+          "start": 0.4227,
+          "end": 0.6828
         },
         {
           "word": "toadstool!",
-          "start": 1.7303,
-          "end": 2.3905
+          "start": 0.6828,
+          "end": 1.405
         }
       ],
-      "duration": 2.3905
+      "duration": 1.405
     },
     {
       "id": "seraphina_well",
@@ -172,10 +172,10 @@
         {
           "word": "sparkle?",
           "start": 0.586,
-          "end": 1.0461
+          "end": 1.0725
         }
       ],
-      "duration": 1.0461
+      "duration": 1.0725
     },
     {
       "id": "dad_bedtime",
@@ -240,10 +240,10 @@
         {
           "word": "apple!",
           "start": 0.5391,
-          "end": 0.9542
+          "end": 1
         }
       ],
-      "duration": 0.9542
+      "duration": 1
     },
     {
       "id": "seraphina_book",
@@ -279,10 +279,10 @@
         {
           "word": "book!",
           "start": 0.6121,
-          "end": 0.8922
+          "end": 0.9525
         }
       ],
-      "duration": 0.8922
+      "duration": 0.9525
     },
     {
       "id": "seraphina_again",
@@ -293,15 +293,15 @@
         {
           "word": "Again!",
           "start": 0.04,
-          "end": 0.335
+          "end": 0.3401
         },
         {
           "word": "Again!",
           "start": 0.3401,
-          "end": 0.7152
+          "end": 0.72
         }
       ],
-      "duration": 0.7152
+      "duration": 0.72
     },
     {
       "id": "seraphina_wardrobe",
@@ -351,7 +351,7 @@
         {
           "word": "My",
           "start": 0.0475,
-          "end": 0.1239
+          "end": 0.1289
         },
         {
           "word": "cozy",
@@ -453,46 +453,41 @@
     {
       "id": "sneak_secrets",
       "speaker": "sneak",
-      "text": "Shhh! This book is full of secrets.",
+      "text": "This book is full of secrets!",
       "audio": "voice/sneak_secrets.mp3",
       "words": [
         {
-          "word": "Shhh!",
-          "start": 0.04,
-          "end": 0.0418
-        },
-        {
           "word": "This",
-          "start": 0.1469,
-          "end": 0.402
+          "start": 0.098,
+          "end": 0.362
         },
         {
           "word": "book",
-          "start": 0.402,
-          "end": 0.6621
+          "start": 0.375,
+          "end": 0.651
         },
         {
           "word": "is",
-          "start": 0.6672,
-          "end": 0.8622
+          "start": 0.663,
+          "end": 0.843
         },
         {
           "word": "full",
-          "start": 0.8873,
-          "end": 1.1824
+          "start": 0.855,
+          "end": 1.132
         },
         {
           "word": "of",
-          "start": 1.1824,
-          "end": 1.3425
+          "start": 1.144,
+          "end": 1.264
         },
         {
-          "word": "secrets.",
-          "start": 1.3425,
-          "end": 1.8828
+          "word": "secrets!",
+          "start": 1.276,
+          "end": 2.033
         }
       ],
-      "duration": 1.8828
+      "duration": 2.033
     },
     {
       "id": "morgana_play",
@@ -518,10 +513,10 @@
         {
           "word": "play?",
           "start": 1.1805,
-          "end": 1.1805
+          "end": 1.625
         }
       ],
-      "duration": 1.1805
+      "duration": 1.625
     },
     {
       "id": "morgana_pebble",
@@ -531,31 +526,31 @@
       "words": [
         {
           "word": "I",
-          "start": 0.2406,
-          "end": 0.3606
+          "start": 0.04,
+          "end": 0.1209
         },
         {
           "word": "found",
-          "start": 0.8859,
-          "end": 1.181
+          "start": 0.1209,
+          "end": 0.416
         },
         {
           "word": "a",
-          "start": 1.181,
-          "end": 1.281
+          "start": 0.416,
+          "end": 0.516
         },
         {
           "word": "shiny",
-          "start": 1.281,
-          "end": 1.6412
+          "start": 0.516,
+          "end": 0.8762
         },
         {
           "word": "pebble!",
-          "start": 1.6412,
-          "end": 2.0613
+          "start": 0.8762,
+          "end": 1.395
         }
       ],
-      "duration": 2.0613
+      "duration": 1.395
     },
     {
       "id": "dad_helper",
@@ -933,11 +928,11 @@
       "words": [
         {
           "word": "Axe!",
-          "start": 0.0897,
-          "end": 0.3848
+          "start": 0.04,
+          "end": 0.44
         }
       ],
-      "duration": 0.3848
+      "duration": 0.44
     },
     {
       "id": "seraphina_hammer",
@@ -948,10 +943,10 @@
         {
           "word": "Hammer!",
           "start": 0.04,
-          "end": 0.3776
+          "end": 0.395
         }
       ],
-      "duration": 0.3776
+      "duration": 0.395
     },
     {
       "id": "seraphina_malachite",
@@ -976,10 +971,10 @@
         {
           "word": "Ruby!",
           "start": 0.0475,
-          "end": 0.4307
+          "end": 0.5125
         }
       ],
-      "duration": 0.4307
+      "duration": 0.5125
     },
     {
       "id": "seraphina_sapphire",
@@ -990,10 +985,10 @@
         {
           "word": "Sapphire!",
           "start": 0.04,
-          "end": 0.5284
+          "end": 0.57
         }
       ],
-      "duration": 0.5284
+      "duration": 0.57
     },
     {
       "id": "seraphina_need_axe",
@@ -1048,10 +1043,10 @@
         {
           "word": "hammer!",
           "start": 0.4165,
-          "end": 0.7967
+          "end": 0.8175
         }
       ],
-      "duration": 0.7967
+      "duration": 0.8175
     },
     {
       "id": "sneak_cave_greet",
@@ -1304,15 +1299,15 @@
         {
           "word": "So",
           "start": 0.04,
-          "end": 0.2215
+          "end": 0.2265
         },
         {
           "word": "pretty!",
           "start": 0.2265,
-          "end": 0.6016
+          "end": 0.65
         }
       ],
-      "duration": 0.6016
+      "duration": 0.65
     },
     {
       "id": "sneak_thanks",
@@ -1842,10 +1837,10 @@
         {
           "word": "Bunny!",
           "start": 0.04,
-          "end": 0.3094
+          "end": 0.365
         }
       ],
-      "duration": 0.3094
+      "duration": 0.365
     },
     {
       "id": "seraphina_carrot",
@@ -1856,10 +1851,10 @@
         {
           "word": "Carrot!",
           "start": 0.04,
-          "end": 0.3647
+          "end": 0.415
         }
       ],
-      "duration": 0.3647
+      "duration": 0.415
     },
     {
       "id": "seraphina_one_bunny",
@@ -1895,10 +1890,10 @@
         {
           "word": "silly!",
           "start": 0.9603,
-          "end": 1.4154
+          "end": 1.48
         }
       ],
-      "duration": 1.4154
+      "duration": 1.48
     },
     {
       "id": "seraphina_need_carrot",
@@ -1968,10 +1963,10 @@
         {
           "word": "story?",
           "start": 0.677,
-          "end": 1.0972
+          "end": 1.105
         }
       ],
-      "duration": 1.0972
+      "duration": 1.105
     },
     {
       "id": "morgana_story_book",
@@ -2061,10 +2056,10 @@
         {
           "word": "me!",
           "start": 1.036,
-          "end": 1.1961
+          "end": 1.3375
         }
       ],
-      "duration": 1.1961
+      "duration": 1.3375
     },
     {
       "id": "morgana_story_read",
@@ -2149,10 +2144,10 @@
         {
           "word": "moon!",
           "start": 0.715,
-          "end": 0.9951
+          "end": 1.1
         }
       ],
-      "duration": 0.9951
+      "duration": 1.1
     },
     {
       "id": "morgana_book_dragon",
@@ -2173,10 +2168,10 @@
         {
           "word": "dragon!",
           "start": 0.4129,
-          "end": 0.873
+          "end": 0.9425
         }
       ],
-      "duration": 0.873
+      "duration": 0.9425
     },
     {
       "id": "morgana_book_sparkles",
@@ -2192,10 +2187,10 @@
         {
           "word": "everywhere!",
           "start": 0.5809,
-          "end": 1.1411
+          "end": 1.15
         }
       ],
-      "duration": 1.1411
+      "duration": 1.15
     },
     {
       "id": "morgana_book_best",
@@ -2598,10 +2593,10 @@
         {
           "word": "story.",
           "start": 1.417,
-          "end": 1.8372
+          "end": 1.885
         }
       ],
-      "duration": 1.8372
+      "duration": 1.885
     },
     {
       "id": "seraphina_recap_bunnies",
@@ -2701,10 +2696,10 @@
         {
           "word": "fire.",
           "start": 1.9641,
-          "end": 2.3842
+          "end": 2.45
         }
       ],
-      "duration": 2.3842
+      "duration": 2.45
     },
     {
       "id": "seraphina_recap_errand",
@@ -2750,10 +2745,10 @@
         {
           "word": "stones.",
           "start": 1.7077,
-          "end": 2.1479
+          "end": 2.1625
         }
       ],
-      "duration": 2.1479
+      "duration": 2.1625
     },
     {
       "id": "seraphina_recap_stones",
@@ -2794,10 +2789,10 @@
         {
           "word": "open.",
           "start": 1.6488,
-          "end": 2.0239
+          "end": 2.1425
         }
       ],
-      "duration": 2.0239
+      "duration": 2.1425
     },
     {
       "id": "seraphina_recap_trees",
@@ -2808,7 +2803,7 @@
         {
           "word": "I",
           "start": 0.04,
-          "end": 0.1067
+          "end": 0.1118
         },
         {
           "word": "chopped",
@@ -2848,10 +2843,10 @@
         {
           "word": "axe.",
           "start": 1.6924,
-          "end": 2.0075
+          "end": 2.095
         }
       ],
-      "duration": 2.0075
+      "duration": 2.095
     },
     {
       "id": "seraphina_morning",
@@ -2887,10 +2882,10 @@
         {
           "word": "day!",
           "start": 1.1932,
-          "end": 1.5133
+          "end": 1.56
         }
       ],
-      "duration": 1.5133
+      "duration": 1.56
     },
     {
       "id": "seraphina_goodnight",
