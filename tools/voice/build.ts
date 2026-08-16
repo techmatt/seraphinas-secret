@@ -28,8 +28,11 @@ import { align, isSpeakable } from './align.js';
 import { buildDebugSidecar } from './debugSidecar.js';
 import {
   CLIP_DIR,
+  byDesignSummary,
   clipStateFor,
   forgetMissingAudio,
+  isByDesign,
+  isMain,
   isSimulated,
   profileFor,
   readClipIndex,
@@ -128,8 +131,14 @@ function resolveVoice(line: LineSpec, book: VoiceBook): VoiceConfig {
   };
 }
 
-async function main(): Promise<void> {
-  const opts = parseArgs(process.argv.slice(2));
+/**
+ * The whole build, as a function.
+ *
+ * Exported for the same reason the ingest is: `voice:collect` finishes by
+ * rebuilding, and it does it by calling this rather than by shelling out.
+ */
+export async function buildVoice(argv: string[]): Promise<void> {
+  const opts = parseArgs(argv);
 
   const lines = await readJson<LineSpec[]>(opts.lines);
   const book = await readJson<VoiceBook>(opts.voices);
@@ -326,8 +335,8 @@ async function announce(
     const rule = '='.repeat(72);
     console.log(`\n${rule}`);
     console.log(`STALE — ${stale.length} recorded line${stale.length === 1 ? '' : 's'} no longer matches its text.`);
-    console.log('Falling back to edge-tts for these. Re-batch them to get the voice back:');
-    console.log(`  npm run voice:batch -- --ids ${stale.map((s) => s.line.id).join(',')}`);
+    console.log('Falling back to edge-tts for these. Re-record them to get the voice back:');
+    console.log('  npm run voice:tasks     puts them in matt-voice-tasks/, ready to paste');
     console.log(rule);
     for (const { line, clip } of stale) {
       console.log(`  ${line.id}  (${clip.batch})`);
@@ -339,16 +348,28 @@ async function announce(
 
   if (missing.length && !opts.noClips) {
     const profiles = await readProfiles().catch(() => null);
+    // A line on edge-tts by design is not a gap and is not counted as one —
+    // `storybook`, which Firefly cannot read slowly enough. It is still said
+    // out loud here, once, so nobody reads the shortfall as an oversight.
+    const design = profiles ? byDesignSummary(lines, profiles) : null;
+    const gaps = profiles
+      ? missing.filter((line) => !isByDesign(profileFor(line, profiles), profiles))
+      : missing;
+    const recordable = profiles
+      ? lines.filter((line) => !isByDesign(profileFor(line, profiles), profiles)).length
+      : lines.length;
+
     const byProfile = new Map<string, number>();
-    for (const line of missing) {
+    for (const line of gaps) {
       const key = profiles ? `${line.speaker}/${profileFor(line, profiles)}` : line.speaker;
       byProfile.set(key, (byProfile.get(key) ?? 0) + 1);
     }
     const summary = [...byProfile].map(([key, n]) => `${key} ${n}`).join(', ');
     console.log(
-      `\ncoverage: ${recorded}/${lines.length} lines recorded` +
+      `\ncoverage: ${recorded}/${recordable} lines recorded` +
         (simulated ? ` (plus ${simulated} simulated, which count as nothing)` : '') +
-        `; ${missing.length} on edge-tts (${summary}) — npm run voice:status for the list`,
+        (gaps.length ? `; ${gaps.length} on edge-tts (${summary}) — npm run voice:status for the list` : '') +
+        (design ? `; ${design}` : ''),
     );
   }
 }
@@ -362,7 +383,9 @@ async function exists(file: string): Promise<boolean> {
   }
 }
 
-main().catch((error: unknown) => {
-  console.error(`voice build failed: ${error instanceof Error ? error.message : String(error)}`);
-  process.exitCode = 1;
-});
+if (isMain(import.meta.url)) {
+  buildVoice(process.argv.slice(2)).catch((error: unknown) => {
+    console.error(`voice build failed: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  });
+}

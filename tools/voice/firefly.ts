@@ -24,13 +24,50 @@
  */
 
 import { createHash } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import type { LineSpec, TimedWord } from './types.js';
 
-/** Matt's drop folder: generated batch files in, downloaded WAVs back. */
+/**
+ * Where `voice:batch` cuts to. Machinery only, since 2026-08-16.
+ *
+ * This was Matt's drop folder and is not any more: `TASKS_DIR` is the one place
+ * he looks. Batches cut here are for a session that wants a specific slice —
+ * `--ids`, `--per-profile` — and nobody but the person who typed the flag is
+ * expected to notice they arrived.
+ */
 export const BATCH_DIR = 'voice-batches';
+
+/**
+ * Matt's recording folder, and his entire interface to the voice pipeline.
+ *
+ * One `.txt` per profile still owed, named after the Firefly voice it wants, and
+ * nothing else visible: a file in here is a thing Matt has not recorded yet, and
+ * an empty folder means the game is fully recorded. `voice:tasks` fills it,
+ * `voice:collect` empties it. Gitignored — the recordings that come out of it
+ * are what gets committed.
+ */
+export const TASKS_DIR = 'matt-voice-tasks';
+
+/**
+ * The sidecars, one level down and out of sight.
+ *
+ * The ingest cannot work without them — the `.txt` has no ids in it — but they
+ * are plumbing, and the folder only does its job if what is in it is exactly
+ * the work outstanding. Hidden on Windows, best-effort, by `voice:tasks`.
+ */
+export const TASKS_PLUMBING = path.join(TASKS_DIR, '.sidecars');
+
+/**
+ * Where a collected pair goes to live.
+ *
+ * Kept rather than deleted, and the source WAV above all: when the cutter
+ * improved on 2026-08-15 every recording had to be cut again, and the only
+ * reason that was possible is that the WAVs were still on the disk.
+ */
+export const ARCHIVE_DIR = 'voice-archive';
 
 /** Ingested per-line clips. Committed — a recording cannot be regenerated. */
 export const CLIP_DIR = path.join('content', 'voice', 'clips');
@@ -124,6 +161,15 @@ export interface VoiceProfile {
   voice: string;
   /** Firefly's UI knobs, verbatim, so a batch can be reproduced later. */
   settings: Record<string, string>;
+  /**
+   * Set only where the profile is **not** recorded: the provider that ships it.
+   *
+   * `storybook` is the one, since 2026-08-16. Firefly has no speed control, so
+   * the book's slow read cannot be recorded at all — it is edge-tts at -22% by
+   * design rather than by omission, and everything that counts coverage has to
+   * know the difference or it will keep asking Matt for four lines forever.
+   */
+  provider?: string;
   note?: string;
 }
 
@@ -156,6 +202,42 @@ export function profileFor(line: LineSpec, book: ProfileBook): string {
     throw new Error(`line "${line.id}" has speaker "${line.speaker}", which profiles.json lacks`);
   }
   return speaker;
+}
+
+/**
+ * The provider a profile ships in when that provider is not Firefly, else null.
+ *
+ * The whole point is the difference between "not recorded yet" and "never going
+ * to be recorded". A by-design profile is out of every coverage denominator, out
+ * of `voice:tasks`, and out of what `voice:batch` offers by default — asked for
+ * by name it is still cut, because the decision is a default and not a lock.
+ */
+export function byDesignProvider(profile: string, book: ProfileBook): string | null {
+  const declared = book.profiles[profile]?.provider;
+  return declared && declared !== book.provider ? declared : null;
+}
+
+export function isByDesign(profile: string, book: ProfileBook): boolean {
+  return byDesignProvider(profile, book) !== null;
+}
+
+/** By-design lines, by profile, for the one summary line every tool prints. */
+export function byDesignCounts(lines: LineSpec[], book: ProfileBook): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const line of lines) {
+    const profile = profileFor(line, book);
+    if (isByDesign(profile, book)) counts.set(profile, (counts.get(profile) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** "storybook 4 on edge-tts by design", or null where there are none. */
+export function byDesignSummary(lines: LineSpec[], book: ProfileBook): string | null {
+  const counts = byDesignCounts(lines, book);
+  if (!counts.size) return null;
+  return [...counts]
+    .map(([profile, n]) => `${profile} ${n} on ${byDesignProvider(profile, book)} by design`)
+    .join(', ');
 }
 
 // -- the spoken text, and its hash --------------------------------------------
@@ -237,6 +319,78 @@ export function batchTextPath(dir: string, name: string): string {
 export function batchName(speaker: string, profile: string, index: number): string {
   const stem = speaker === profile ? speaker : `${speaker}-${profile}`;
   return `${stem}-${String(index).padStart(2, '0')}`;
+}
+
+/**
+ * The two files a batch is: the paste, and the record of what is in it.
+ *
+ * Shared by `voice:batch` and `voice:tasks` because the ingest reads one shape
+ * and there must be exactly one thing writing it — a second copy of this that
+ * drifted by a blank line would mis-cut every clip in the batch.
+ *
+ * `sidecarDir` splits them, which is the whole trick behind Matt's tasks folder:
+ * the `.txt` is what he sees, the `.json` lives out of sight, and the ingest is
+ * pointed at wherever the sidecar ended up.
+ */
+export async function writeBatchFiles(
+  dir: string,
+  batch: { name: string; speaker: string; profile: string; created: string; lines: LineSpec[] },
+  profiles: ProfileBook,
+  sidecarDir = dir,
+): Promise<BatchSidecar> {
+  const settings = profiles.profiles[batch.profile];
+  if (!settings) throw new Error(`profiles.json has no profile "${batch.profile}"`);
+
+  const spoken = batch.lines.map(spokenFor);
+
+  // Nothing but the text: no ids, no comments, no header. It exists to be
+  // selected whole and pasted into a box, and anything else in it gets read
+  // out loud in the recording.
+  //
+  // A blank line between two lines, because the cut between two clips goes at
+  // the quietest point in the gap and the gap has to exist. It costs nothing
+  // when Firefly would have paused anyway, and it is the documented fix when it
+  // would not have — so it is how every batch is written rather than a remedy
+  // Matt applies by hand after a run-together comes back. The ingest never
+  // reads this file, only the sidecar, so the spacing changes no timings.
+  await mkdir(dir, { recursive: true });
+  await writeFile(batchTextPath(dir, batch.name), `${spoken.join('\n\n')}\n`, 'utf8');
+
+  const sidecar: BatchSidecar = {
+    version: SIDECAR_VERSION,
+    name: batch.name,
+    speaker: batch.speaker,
+    profile: batch.profile,
+    profileSettings: settings,
+    created: batch.created,
+    text: `${batch.name}.txt`,
+    lines: batch.lines.map((line, i) => ({
+      id: line.id,
+      // Per line as well as per batch: a whole-profile batch can hold two
+      // speakers, and the clip's provenance should say which one said it.
+      speaker: line.speaker,
+      spoken: spoken[i]!,
+      spokenHash: spokenHash(spoken[i]!),
+    })),
+  };
+  await mkdir(sidecarDir, { recursive: true });
+  await writeFile(sidecarPath(sidecarDir, batch.name), stringify(sidecar), 'utf8');
+  return sidecar;
+}
+
+/** A batch holding more than one speaker: `--per-profile`, and every task file. */
+export const MIXED_SPEAKER = 'mixed';
+
+/** Anything libsndfile decodes, most-likely-first. Firefly hands out WAV. */
+export const AUDIO_EXTENSIONS = ['.wav', '.mp3', '.flac', '.ogg', '.aiff', '.aif', '.w64'];
+
+/** The recording sitting beside a batch, whatever it came down as, or null. */
+export async function findAudio(dir: string, name: string): Promise<string | null> {
+  for (const extension of AUDIO_EXTENSIONS) {
+    const file = path.join(dir, `${name}${extension}`);
+    if (await stat(file).then(() => true, () => false)) return file;
+  }
+  return null;
 }
 
 // -- the clip store -----------------------------------------------------------
@@ -371,6 +525,18 @@ export async function readLines(file = LINES_FILE): Promise<LineSpec[]> {
 
 export async function readJson<T>(file: string): Promise<T> {
   return JSON.parse(await readFile(file, 'utf8')) as T;
+}
+
+/**
+ * Was this module the one that was run, rather than imported?
+ *
+ * `voice:collect` calls the ingest and the build as functions, in process, so
+ * both have to be importable without running themselves. Compared against
+ * `argv[1]` rather than guessed: under tsx that is the `.ts` file itself.
+ */
+export function isMain(url: string): boolean {
+  const entry = process.argv[1];
+  return Boolean(entry) && path.resolve(entry!) === path.resolve(fileURLToPath(url));
 }
 
 /** Newline-terminated, two-space — so a re-ingest of nothing is no diff. */

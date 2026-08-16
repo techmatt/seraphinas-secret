@@ -21,9 +21,21 @@ dist-ssr/
 # tools/voice/align/requirements.txt in a couple of minutes. See its README.
 /tools/voice/align/.venv/
 
-# Matt's Firefly drop folder: generated batch text, its sidecar, and the WAV he
-# downloads. All three are INPUTS to the ingest, not build outputs — what gets
-# committed is the finished clips under content/voice/clips/. See its README.
+# Matt's recording folder, and his only interface to the voice pipeline: one
+# .txt per profile still owed, the WAV he records beside it, and the sidecars
+# under .sidecars/. All of it is INPUT to the ingest — what gets committed is
+# the finished clips under content/voice/clips/. `npm run voice:tasks` fills it,
+# `npm run voice:collect` empties it, and an empty folder means fully recorded.
+/matt-voice-tasks/
+
+# Where a collected pair goes: text, sidecar and the source WAV, kept rather
+# than deleted, because when the cutter improves every recording has to be cut
+# again and only the WAVs make that possible. Regenerates nothing — this is the
+# one folder here whose contents cannot be remade.
+/voice-archive/
+
+# The batch folder, now machinery rather than Matt's: `voice:batch` still cuts
+# here for a session that wants a specific slice. Same rule — inputs, not output.
 /voice-batches/*
 !/voice-batches/README.md
 

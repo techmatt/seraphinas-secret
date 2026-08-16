@@ -36,27 +36,23 @@
  * to be more than Firefly will speak in one go, that is what `--size` is for.
  */
 
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
   BATCH_DIR,
   DEFAULT_BATCH_SIZE,
-  SIDECAR_VERSION,
+  MIXED_SPEAKER,
   batchName,
-  batchTextPath,
+  byDesignProvider,
   clipStateFor,
   profileFor,
   readClipIndex,
   readJson,
   readLines,
   readProfiles,
-  sidecarPath,
-  spokenFor,
-  spokenHash,
-  stringify,
+  writeBatchFiles,
   type BatchSidecar,
-  type ProfileBook,
 } from './firefly.js';
 import type { LineSpec } from './types.js';
 
@@ -144,10 +140,20 @@ async function main(): Promise<void> {
   // they are held back unless he asks for them by id or says --again.
   const pending = opts.again || opts.ids ? new Set<string>() : await pendingLines(opts.dir, index);
 
+  // A profile that ships in another provider on purpose — `storybook`, which
+  // Firefly cannot read slowly enough — is not work outstanding, so it is not
+  // offered. Asked for by name it is still cut: the decision is a default.
+  const byDesign = new Set<string>();
+
   const chosen = lines.filter((line) => {
     if (opts.ids) return opts.ids.includes(line.id);
     if (opts.speaker && line.speaker !== opts.speaker) return false;
-    if (opts.profile && profileFor(line, profiles) !== opts.profile) return false;
+    const profile = profileFor(line, profiles);
+    if (opts.profile && profile !== opts.profile) return false;
+    if (!opts.profile && byDesignProvider(profile, profiles)) {
+      byDesign.add(profile);
+      return false;
+    }
     if (pending.has(line.id)) return false;
     if (opts.select === 'all') return true;
     return clipStateFor(line, index).state === (opts.select === 'stale' ? 'stale' : 'missing');
@@ -157,6 +163,13 @@ async function main(): Promise<void> {
     const found = new Set(chosen.map((l) => l.id));
     const unknown = opts.ids.filter((id) => !found.has(id));
     if (unknown.length) throw new Error(`no such line id: ${unknown.join(', ')}`);
+  }
+
+  for (const profile of byDesign) {
+    console.log(
+      `(skipping ${profile}: ${byDesignProvider(profile, profiles)} by design — ` +
+        `--profile ${profile} cuts it anyway)`,
+    );
   }
 
   if (!chosen.length) {
@@ -201,7 +214,13 @@ async function main(): Promise<void> {
       taken.add(name);
       batches++;
       written += slice.length;
-      if (!opts.dryRun) await writeBatch(opts, name, speaker, profile, profiles, slice);
+      if (!opts.dryRun) {
+        await writeBatchFiles(
+          opts.dir,
+          { name, speaker, profile, created: opts.date, lines: slice },
+          profiles,
+        );
+      }
       console.log(
         `${opts.dryRun ? 'would write' : 'wrote'} ${name.padEnd(22)} ` +
           `${String(slice.length).padStart(2)} lines  ${slice.map((l) => l.id).join(' ')}`,
@@ -236,60 +255,12 @@ async function pendingLines(dir: string, index: Awaited<ReturnType<typeof readCl
   return waiting;
 }
 
-/** A batch holding more than one speaker, which only `--per-profile` can make. */
-const MIXED_SPEAKER = 'mixed';
-
 /** The first free number for this speaker and profile, never reusing one. */
 function nextName(speaker: string, profile: string, taken: Set<string>): string {
   for (let i = 1; ; i++) {
     const name = batchName(speaker, profile, i);
     if (!taken.has(name)) return name;
   }
-}
-
-async function writeBatch(
-  opts: Options,
-  name: string,
-  speaker: string,
-  profile: string,
-  profiles: ProfileBook,
-  group: LineSpec[],
-): Promise<void> {
-  const settings = profiles.profiles[profile];
-  if (!settings) throw new Error(`profiles.json has no profile "${profile}"`);
-
-  const spoken = group.map(spokenFor);
-
-  // Nothing but the text: no ids, no comments, no header. It exists to be
-  // selected whole and pasted into a box, and anything else in it gets read
-  // out loud in the recording.
-  //
-  // A blank line between two lines, because the cut between two clips goes at
-  // the quietest point in the gap and the gap has to exist. It costs nothing
-  // when Firefly would have paused anyway, and it is the documented fix when it
-  // would not have — so it is how every batch is written rather than a remedy
-  // Matt applies by hand after a run-together comes back. The ingest never
-  // reads this file, only the sidecar, so the spacing changes no timings.
-  await writeFile(batchTextPath(opts.dir, name), `${spoken.join('\n\n')}\n`, 'utf8');
-
-  const sidecar: BatchSidecar = {
-    version: SIDECAR_VERSION,
-    name,
-    speaker,
-    profile,
-    profileSettings: settings,
-    created: opts.date,
-    text: `${name}.txt`,
-    lines: group.map((line, i) => ({
-      id: line.id,
-      // Per line as well as per batch: a whole-profile batch can hold two
-      // speakers, and the clip's provenance should say which one said it.
-      speaker: line.speaker,
-      spoken: spoken[i]!,
-      spokenHash: spokenHash(spoken[i]!),
-    })),
-  };
-  await writeFile(sidecarPath(opts.dir, name), stringify(sidecar), 'utf8');
 }
 
 main().catch((error: unknown) => {

@@ -106,8 +106,9 @@ Content-time, never at runtime:
 
 - Authored: `content/voice/lines.json` (id, speaker, `text`, optional `say`,
   `rate`, `note`), `content/voice/voices.json` (speaker → edge-tts voice) and
-  `content/voice/profiles.json` (speaker → *Firefly* voice and UI settings,
-  plus the `storybook` profile the book pages are recorded under).
+  `content/voice/profiles.json` (speaker → *Firefly* voice and UI settings, plus
+  the `storybook` profile the book pages are **not** recorded under — see
+  by-design, below).
 - Built: `npm run voice:build` → `tools/voice/build.ts`. Every line resolves
   one of two ways — an ingested Firefly clip whose stored spoken text still
   matches, or edge-tts synthesised on the spot. Incremental by fingerprint;
@@ -140,15 +141,30 @@ vocabulary all of it shares — profiles, the spoken-text hash, the clip store.
 
 | Command | What |
 | --- | --- |
+| `npm run voice:tasks` | **Matt's folder.** Fills `matt-voice-tasks/` with every line still owed — stale and never-recorded, by-design profiles excluded — as one paste-ready `.txt` per profile named `<profile>-<Voice>.txt`, sidecars hidden under `.sidecars/`. A view, not a queue: re-running rebuilds it, and a task with a recording beside it is left alone. |
+| `npm run voice:collect` | Ingests every `.txt` in `matt-voice-tasks/` that has audio beside it, moves the pair to `voice-archive/<task>-<date>/`, then rebuilds. A `.txt` with no audio, or a failed ingest, stays put and is reported. Calls `ingestBatches` and `buildVoice` in process rather than shelling out. |
 | `npm run voice:batch` | Cuts paste-ready batch files into `voice-batches/`: a `.txt` of nothing but spoken text, blank-line separated, and a `.json` sidecar of line ids in order. Coverage-first by default; `--stale`, `--ids`, `--speaker`, `--profile`. Never mixes two profiles. `--per-profile` is the whole-script mode: one unnumbered file per profile (`dad.txt`, `storybook.txt`), every line of it, no splitting. |
 | `npm run voice:ingest` | Takes `voice-batches/<batch>.wav` apart into one committed clip per line under `content/voice/clips/`, with provenance in `index.json`. |
 | `npm run voice:status` | Coverage, stale lines, simulated stand-ins, and the words the aligner was unsure of. Reads only `content/`. |
 | `npm run voice:simulate` | Stands in for Matt: speaks a batch as one continuous edge-tts utterance and drops the WAV in as if it were a download, with a `<batch>.provider` marker saying `simulated`. |
 | `npm run voice:audit` | Every voiced line as one CSV on the drive — id, speaker, profile, *where it plays*, shown text, spoken text, length. For reading the script before committing it to a recording. |
 
-`voice-batches/README.md` is Matt's copy of the loop and is the only file in
-that folder that is committed — the batch text, the sidecar and the download
-are inputs, and the clips are what gets kept.
+`docs/recording.md` is Matt's copy of the loop: one folder, two phrases, and the
+four things worth an eye when a recording comes back. `voice-batches/` is
+machinery since 2026-08-16 — `voice:batch` still cuts there for a session that
+wants a specific slice, and its README says so. Everywhere: the batch text, the
+sidecar and the download are inputs, and the clips are what gets kept.
+
+**Not every line is recorded, and one of them never will be.** A profile may
+declare a `provider` in `profiles.json`; where that is not Firefly, the profile
+ships in that provider *by design*. `storybook` is the one — Firefly has no
+speed control, so the book's slow read cannot be recorded at all, and the four
+`book_pip_moon_*` pages are edge-tts at -22% permanently (Matt, 2026-08-16;
+their Firefly clips were deleted the same day). It is out of every
+recorded-coverage denominator, never listed by `voice:tasks` or offered by
+`voice:batch`, and shown on its own row by `voice:status`, the build and the
+sound debug view. `byDesignProvider` in `firefly.ts` is the one place that
+decides it.
 
 **The hash is the only guard.** `spokenFor(line)` is what the batch file says
 and what is stored beside the clip; `voice:build` compares the two and falls

@@ -46,6 +46,8 @@ import {
   REVIEW_SCORE,
   SIMULATED_PROVIDER,
   TARGET_DBFS,
+  findAudio,
+  isMain,
   isSimulated,
   readClipIndex,
   readJson,
@@ -59,9 +61,6 @@ import {
   type ClipRecord,
   type ScoredWord,
 } from './firefly.js';
-
-/** Anything libsndfile decodes, most-likely-first. Firefly hands out WAV. */
-const AUDIO_EXTENSIONS = ['.wav', '.mp3', '.flac', '.ogg', '.aiff', '.aif', '.w64'];
 
 interface Options {
   dir: string;
@@ -137,8 +136,17 @@ function parseArgs(argv: string[]): Options {
   return opts;
 }
 
-async function main(): Promise<void> {
-  const opts = parseArgs(process.argv.slice(2));
+/**
+ * The whole ingest, as a function.
+ *
+ * Exported because `voice:collect` runs it once per collected pair, in process:
+ * it is the same loop with the same flags, and a second implementation of it —
+ * or a child process, on Windows — would be a way for the two to drift apart.
+ * Throws on failure, which is what collect reads to decide whether a pair may
+ * be archived.
+ */
+export async function ingestBatches(argv: string[]): Promise<void> {
+  const opts = parseArgs(argv);
   const lines = await readLines();
   const spoken = new Map(lines.map((line) => [line.id, spokenFor(line)]));
   // The index lives inside the clip folder, so `--out` moves both — which is
@@ -371,14 +379,6 @@ async function allBatches(dir: string): Promise<string[]> {
   return files.filter((f) => f.endsWith('.json')).map((f) => path.parse(f).name).sort();
 }
 
-async function findAudio(dir: string, name: string): Promise<string | null> {
-  for (const extension of AUDIO_EXTENSIONS) {
-    const file = path.join(dir, `${name}${extension}`);
-    if (await stat(file).then(() => true, () => false)) return file;
-  }
-  return null;
-}
-
 const round = (n: number) => Math.round(n * 100) / 100;
 
 function median(values: number[]): number {
@@ -387,7 +387,9 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)]!;
 }
 
-main().catch((error: unknown) => {
-  console.error(`voice ingest failed: ${error instanceof Error ? error.message : String(error)}`);
-  process.exitCode = 1;
-});
+if (isMain(import.meta.url)) {
+  ingestBatches(process.argv.slice(2)).catch((error: unknown) => {
+    console.error(`voice ingest failed: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  });
+}

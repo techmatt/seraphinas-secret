@@ -31,10 +31,12 @@ headless boot/screenshot smoke tests.
 | `tools/assets/` | Mirrors the side-loaded art pack — and Matt's `stories/` book pictures — into `public/assets/`. |
 | `content/books/` | Authored books: the sentences and which picture goes beside each. Pictures live in the side-load; see its README. |
 | `public/` | Static assets served as-is. `voice/` and `world/` are generated — do not hand-edit. |
-| `voice-batches/` | Matt's Firefly drop folder: generated batch text in, downloaded WAVs back. Gitignored bar its README. |
+| `matt-voice-tasks/` | **Matt's recording folder** — one `.txt` per voice still owed, his WAVs back beside them. Gitignored. Empty = fully recorded. See **Matt's voice tasks**. |
+| `voice-archive/` | Collected pairs, kept forever: text, sidecar and the source WAV. Gitignored, regenerates nothing. |
+| `voice-batches/` | Machinery now, not Matt's: where `voice:batch` cuts a specific slice. Gitignored bar its README. |
 | `tests/` | Playwright specs, plus `harness.ts` (boot, route, steer, read hooks). |
 | `tests/screenshots/` | Where the screenshot tour lands. Regenerated, ignored — see **Screenshots**. |
-| `docs/` | `systems.md` — every subsystem's entry point. `engineering.md` — durable facts about the pack, edge-tts, the browser and the gates. Read before rediscovering something. |
+| `docs/` | `systems.md` — every subsystem's entry point. `engineering.md` — durable facts about the pack, edge-tts, the browser and the gates. `recording.md` — Matt's recording loop, end to end. Read before rediscovering something. |
 | `dist/` | `npm run build` output. Ignored. |
 
 **Art** is the side-loaded Cute Fantasy pack at `C:\Code\seraphinas-assets`
@@ -54,9 +56,11 @@ tours and the long walk), `npm run test:all` (both),
 what it shows, what Firefly is asked to say),
 `npm run voice:inspect` (check word timings and phonics against the actual
 waveform, without listening),
-`npm run voice:batch` / `voice:ingest` / `voice:status` (the manual Adobe
-Firefly loop — cut batch files, take a downloaded recording apart, ask what is
-still missing; see `voice-batches/README.md`), `npm run world:build` (regenerate the maps in
+`npm run voice:tasks` / `voice:collect` (Matt's recording folder — fill it with
+what is owed, collect what he has recorded; see **Matt's voice tasks** and
+`docs/recording.md`), `npm run voice:status` (what is still missing, stale, or
+doubtful), `npm run voice:batch` / `voice:ingest` (the same loop a slice at a
+time, for a session that wants one), `npm run world:build` (regenerate the maps in
 `public/world/` from `content/world/layout.ts`; needs the art pack side-loaded,
 and refuses to write a world you cannot walk across),
 `npm run world:measure -- <pack-relative.png>` (print the bounding box of
@@ -64,6 +68,28 @@ everything drawn on a pack sheet, which is where catalog rectangles come from),
 `npm run world:footings` (check every catalog hitbox against the pixels it is
 supposed to be the hitbox of; hold **B** in the game to see the same thing
 drawn over the world).
+
+---
+
+## Matt's voice tasks
+
+Matt has one folder, `matt-voice-tasks\`, and two phrases. They mean these
+commands, and a session that hears either should not have to be told twice:
+
+| Matt says | Run | What happens |
+| --- | --- | --- |
+| "update Matt's voice tasks" | `npm run voice:tasks` | Fills the folder with every line still owed — stale and never-recorded — as one paste-ready `.txt` per voice, named `<profile>-<Voice>.txt` so the Firefly voice is readable off the file listing. Removes files whose lines are no longer owed. |
+| "collect Matt's voice tasks" | `npm run voice:collect` | Ingests every `.txt` that has a `.wav` beside it, moves the pair out to `voice-archive\`, and rebuilds. |
+
+**An empty folder means the game is fully recorded.** A file in it is a thing
+Matt has not recorded yet, and nothing else is ever put there — the sidecars the
+machinery needs are hidden under `.sidecars\`. `voice-batches\` is no longer his
+folder; he looks in exactly one place.
+
+The `storybook` profile is never listed: Firefly has no speed control, so the
+book's slow read ships as edge-tts at -22% **by design** (Matt, 2026-08-16), out
+of every coverage denominator rather than permanently owed. The full loop, and
+what to check when a recording comes back, is `docs/recording.md`.
 
 ---
 
